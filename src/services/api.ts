@@ -3,7 +3,7 @@
 
 import { invoke, convertFileSrc } from "@tauri-apps/api/core";
 import type {
-  AppInfo, ExportResult, Material, MaterialTest, Project, ProjectSummary, Sticker, Stroke,
+  AppInfo, CutSettings, CutterDevice, CutterInfo, ExportResult, Material, MaterialTest, Project, ProjectSummary, Sticker, Stroke,
 } from "../types";
 
 async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -26,6 +26,12 @@ export const api = {
   setSetting: (key: string, value: string) => call<void>("set_setting", { key, value }),
   openFolder: (path: string) => call<void>("open_folder", { path }),
   openFile: (path: string) => call<void>("open_file", { path }),
+  cutterList: () => call<CutterDevice[]>("cutter_list"),
+  cutterInfo: (path: string) => call<CutterInfo>("cutter_info", { path }),
+  cutterCut: (path: string, project: Project, settings: CutSettings, useRegmarks: boolean) =>
+    call<void>("cutter_cut", { path, project, settings, useRegmarks }),
+  cutterTestCut: (path: string, settings: CutSettings) => call<void>("cutter_test_cut", { path, settings }),
+  cutterCancel: () => call<void>("cutter_cancel"),
   releaseCache: () => call<void>("release_cache"),
 
   importImage: (path: string) => call<Project>("import_image", { path }),

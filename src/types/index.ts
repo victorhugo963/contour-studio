@@ -163,3 +163,35 @@ export const SHEET_FORMATS: Record<string, { w: number; h: number; label: string
   A3: { w: 297, h: 420, label: "A3 (297 × 420 mm)" },
   Carta: { w: 215.9, h: 279.4, label: "Carta (216 × 279 mm)" },
 };
+
+// ------------------------------------------------------------ corte direto na Cameo
+
+export interface CutterDevice {
+  name: string;
+  /** caminho da conexão USB; null = a máquina aparece mas sem canal de comunicação */
+  path: string | null;
+  supported: boolean;
+  driver: string;
+  vidPid: string;
+}
+
+export interface CutterInfo {
+  version: string;
+  /** "pronta" | "ocupada" | "sem_base" | outro texto */
+  status: string;
+  tools: string[];
+}
+
+export interface CutSettings {
+  speed: number;
+  force: number;
+  depth: number;
+  passes: number;
+  toolholder: number;
+}
+
+export interface CutProgress {
+  stage: "conectando" | "marcas" | "cortando" | "pronto" | string;
+  message: string;
+  fraction: number;
+}

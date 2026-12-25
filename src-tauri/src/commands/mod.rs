@@ -12,6 +12,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use tauri::State;
 
+pub mod cutter;
+
 pub struct AppState {
     pub data_dir: PathBuf,
     pub projects_dir: PathBuf,
@@ -20,13 +22,13 @@ pub struct AppState {
     pub cache: Arc<Mutex<Option<(String, Arc<Loaded>)>>>,
 }
 
-type R<T> = Result<T, String>;
+pub(crate) type R<T> = Result<T, String>;
 
-async fn blocking<T: Send + 'static>(f: impl FnOnce() -> R<T> + Send + 'static) -> R<T> {
+pub(crate) async fn blocking<T: Send + 'static>(f: impl FnOnce() -> R<T> + Send + 'static) -> R<T> {
     tauri::async_runtime::spawn_blocking(f).await.map_err(|e| format!("Erro interno: {e}"))?
 }
 
-fn db_lock(db: &Arc<Mutex<Db>>) -> R<std::sync::MutexGuard<'_, Db>> {
+pub(crate) fn db_lock(db: &Arc<Mutex<Db>>) -> R<std::sync::MutexGuard<'_, Db>> {
     db.lock().map_err(|_| "Banco de dados ocupado. Tente novamente.".to_string())
 }
 
@@ -97,7 +99,7 @@ pub fn get_settings(state: State<'_, AppState>) -> R<HashMap<String, String>> {
 
 #[tauri::command]
 pub fn set_setting(state: State<'_, AppState>, key: String, value: String) -> R<()> {
-    const ALLOWED: [&str; 8] = ["defaultBorder", "defaultSizeMm", "defaultFormat", "defaultMargin", "exportDir", "dxfScale", "lastProjectId", "onboardingDone"];
+    const ALLOWED: [&str; 11] = ["defaultBorder", "defaultSizeMm", "defaultFormat", "defaultMargin", "exportDir", "dxfScale", "lastProjectId", "onboardingDone", "cutterSettings", "cutterOffsetX", "cutterOffsetY"];
     if !ALLOWED.contains(&key.as_str()) {
         return Err("Configuração desconhecida.".into());
     }

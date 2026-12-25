@@ -2,8 +2,10 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { ChevronDown, FolderOpen, FolderCog, RefreshCw, Ruler, RotateCcw, Sparkles, Square, Wrench } from "lucide-react";
+import { ChevronDown, FolderOpen, FolderCog, RefreshCw, Ruler, RotateCcw, Scissors, Sparkles, Square, Wrench } from "lucide-react";
 import { checkForUpdates, useUpdate } from "../components/UpdateHost";
+import { CutterPanel } from "../components/cutter/CutterPanel";
+import { AlignmentFix } from "../components/cutter/AlignmentFix";
 import { Button, Card, Field, Notice, Segmented, Spinner, inputClass } from "../components/ui";
 import { api } from "../services/api";
 import { useApp, showError } from "../stores/appStore";
@@ -292,6 +294,13 @@ export default function SettingsPage() {
               )}
             </div>
           )}
+        </div>
+      </Section>
+
+      <Section icon={<Scissors className="size-5" />} title="Cameo — corte direto" text="Encontre a máquina, faça um teste de corte e ajuste o alinhamento.">
+        <div className="flex flex-col gap-5">
+          <CutterPanel />
+          <AlignmentFix />
         </div>
       </Section>
 

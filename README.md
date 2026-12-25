@@ -43,7 +43,7 @@ Você escolhe uma imagem com vários personagens e o Contour Studio:
 | 🧩 **Edição** | Corrigir o contorno com pincel, separar desenhos grudados, juntar, duplicar, girar, redimensionar, desfazer/refazer. |
 | ☑️ **Vários de uma vez** | Selecionar todos (Ctrl+A) e deixar todos com o **mesmo tamanho**, girar, mudar a borda ou excluir em lote. |
 | 📐 **Montagem automática** | MaxRects com rotação só quando ajuda, respeitando margens, espaçamento e as áreas das marcas de registro. |
-| 🖨️ **Imprimir e cortar** | Imprime pelo próprio app em tamanho real com marcas de registro e libera o passo a passo para cortar no Silhouette Studio. |
+| 🖨️ **Imprimir e cortar** | Imprime pelo próprio app em tamanho real com marcas de registro e **corta direto na Cameo pelo cabo USB**, sem precisar do Silhouette Studio (novo, ver [corte direto](docs/CORTE_DIRETO.md)). O Silhouette Studio continua como alternativa. |
 | 🧵 **Meus materiais** | Biblioteca de materiais com anotações dos seus testes de corte (lâmina, força, velocidade, passadas). |
 | 💾 **Projetos** | Salvamento automático, cópia de segurança e retomada de onde parou. |
 | 🔄 **Atualização automática** | O app avisa quando há versão nova e se atualiza sozinho, sem desinstalar e sem perder nada. |

@@ -8,12 +8,15 @@ import { printSheet } from "../../services/print";
 import { showError } from "../../stores/appStore";
 import type { ExportResult, Sheet } from "../../types";
 import { mm } from "./format";
+import { CutterPanel } from "../cutter/CutterPanel";
+import { useProject } from "../../stores/projectStore";
 
 function Num({ children }: { children: string }) {
   return <span className="inline-flex rounded-lg bg-brand-50 px-2 py-0.5 font-bold text-brand-700 tabular-nums whitespace-nowrap">{children}</span>;
 }
 
 export function PrintAndCut({ result, sheet }: { result: ExportResult; sheet: Sheet }) {
+  const project = useProject((s) => s.project);
   const [printing, setPrinting] = useState(false);
   const [printed, setPrinted] = useState(false);
   const [opening, setOpening] = useState(false);
@@ -49,7 +52,7 @@ export function PrintAndCut({ result, sheet }: { result: ExportResult; sheet: Sh
     <Card className="p-7 flex flex-col gap-6">
       <div>
         <h3 className="text-xl font-semibold">Imprimir e cortar</h3>
-        <p className="mt-1 text-slate-500">Primeiro imprima a folha por aqui. Depois a Cameo corta pelo Silhouette Studio.</p>
+        <p className="mt-1 text-slate-500">Primeiro imprima a folha por aqui. Depois a Cameo corta direto pelo programa.</p>
       </div>
 
       {/* 1. imprimir */}
@@ -73,12 +76,15 @@ export function PrintAndCut({ result, sheet }: { result: ExportResult; sheet: Sh
       <div className={`flex flex-col gap-3 rounded-2xl border p-5 transition ${printed ? "border-brand-200 bg-brand-50/40" : "border-slate-200 opacity-60"}`}>
         <div className="flex items-center gap-3">
           <span className="flex size-9 items-center justify-center rounded-full bg-brand-600 text-base font-bold text-white">2</span>
-          <p className="text-lg font-semibold">Cortar no Silhouette Studio</p>
+          <p className="text-lg font-semibold">Cortar</p>
         </div>
         {!printed && <p className="text-[15px] text-slate-500">Esta parte libera depois que você imprimir a folha.</p>}
+        {printed && project && <CutterPanel project={project} materialId={project.materialId} />}
         {printed && (
-          <>
-            <Button size="lg" variant="primary" loading={opening} disabled={!dxf} onClick={openDxf} icon={<ExternalLink className="size-5" />}>
+          <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+            <summary className="cursor-pointer font-semibold text-slate-700">Prefere cortar pelo Silhouette Studio?</summary>
+            <div className="mt-3 flex flex-col gap-3">
+            <Button size="lg" loading={opening} disabled={!dxf} onClick={openDxf} icon={<ExternalLink className="size-5" />}>
               Abrir as linhas de corte no Silhouette Studio
             </Button>
             <ol className="list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-slate-600">
@@ -104,13 +110,14 @@ export function PrintAndCut({ result, sheet }: { result: ExportResult; sheet: Sh
             <p className="flex items-center gap-2 text-sm text-slate-500">
               <Scissors className="size-4" /> Se o arquivo abrir em outro programa, abra o Silhouette Studio e use Arquivo &gt; Abrir &gt; linhas_corte.dxf.
             </p>
-          </>
+            </div>
+          </details>
         )}
       </div>
 
       <Notice kind="info">
         Na primeira vez, faça uma folha de teste. Se a Cameo não encontrar as marcas ou o corte sair torto, confira se os números das marcas são
-        iguais nos dois programas — ou use o jeito tradicional logo abaixo (imprimir pelo Silhouette Studio).
+        iguais nos dois programas — ou use o jeito tradicional logo abaixo (imprimir pelo Silhouette Studio). O corte direto é novo: na primeira vez, acompanhe a máquina.
       </Notice>
     </Card>
   );

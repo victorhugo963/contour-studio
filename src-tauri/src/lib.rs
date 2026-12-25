@@ -1,6 +1,7 @@
 //! Silhouette Contour Studio — backend.
 
 pub mod commands;
+pub mod cutter;
 pub mod database;
 pub mod exporters;
 pub mod geometry;
@@ -26,6 +27,7 @@ pub fn run() {
             let projects_dir = data_dir.join("projetos");
             std::fs::create_dir_all(&projects_dir)?;
             let db = database::Db::open(&data_dir.join("atelie.db")).map_err(|e| Box::<dyn std::error::Error>::from(e))?;
+            app.manage(commands::cutter::CutterState::default());
             app.manage(AppState { data_dir, projects_dir, db: Arc::new(Mutex::new(db)), cache: Arc::new(Mutex::new(None)) });
             Ok(())
         })
@@ -35,6 +37,11 @@ pub fn run() {
             commands::set_setting,
             commands::open_folder,
             commands::open_file,
+            commands::cutter::cutter_list,
+            commands::cutter::cutter_info,
+            commands::cutter::cutter_cut,
+            commands::cutter::cutter_test_cut,
+            commands::cutter::cutter_cancel,
             commands::release_cache,
             commands::import_image,
             commands::analyze_project,
