@@ -89,7 +89,7 @@ export function PrintAndCut({ result, sheet }: { result: ExportResult; sheet: Sh
           <span className="flex size-9 items-center justify-center rounded-full bg-brand-600 text-base font-bold text-white">2</span>
           <p className="text-lg font-semibold">Cortar</p>
         </div>
-        <p className="text-[15px] text-slate-600">Coloque a folha impressa na base de corte, com a marca quadrada no canto de cima à esquerda, e carregue na Cameo.</p>
+        <p className="text-[15px] text-slate-600">Coloque a folha impressa na base de corte, bem reta e encostada no canto de cima à esquerda, e carregue na Cameo. As 4 marcas dos cantos precisam ter saído inteiras e bem pretas.</p>
         {project && <CutterPanel project={project} materialId={project.materialId} />}
         {(
           <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3">

@@ -19,15 +19,28 @@ pub fn mark_rects(s: &Sheet) -> Vec<[f64; 4]> {
     let i = s.reg_inset_mm.max(0.0);
     let l = s.reg_length_mm.max(1.0);
     let t = s.reg_thickness_mm.clamp(0.1, 5.0);
-    vec![
-        [i, i, SQUARE_MM, SQUARE_MM],
+    let first: Vec<[f64; 4]> = if s.reg_style == "type1" {
+        vec![[i, i, SQUARE_MM, SQUARE_MM]]
+    } else {
+        // superior esquerdo: ┌
+        vec![[i, i, l, t], [i, i, t, l]]
+    };
+    let mut v = first;
+    v.extend([
         // superior direito: ┐
         [w - i - l, i, l, t],
         [w - i - t, i, t, l],
         // inferior esquerdo: └
         [i, h - i - l, t, l],
         [i, h - i - t, l, t],
-    ]
+        // inferior direito: ┘ (a Cameo 5 procura os 4 cantos)
+        [w - i - l, h - i - t, l, t],
+        [w - i - t, h - i - l, t, l],
+    ]);
+    if s.reg_style == "type1" {
+        v.truncate(5); // modelo antigo: sem o canto inferior direito
+    }
+    v
 }
 
 /// Áreas proibidas para adesivos (marca + folga), em mm.
@@ -40,10 +53,14 @@ pub fn keepout(s: &Sheet) -> Vec<[f64; 4]> {
     let l = s.reg_length_mm.max(1.0);
     let c = CLEARANCE_MM;
     vec![
-        [i - c, i - c, SQUARE_MM + 2.0 * c, SQUARE_MM + 2.0 * c],
+        if s.reg_style == "type1" { [i - c, i - c, SQUARE_MM + 2.0 * c, SQUARE_MM + 2.0 * c] } else { [i - c, i - c, l + 2.0 * c, l + 2.0 * c] },
         [w - i - l - c, i - c, l + 2.0 * c, l + 2.0 * c],
         [i - c, h - i - l - c, l + 2.0 * c, l + 2.0 * c],
+        [w - i - l - c, h - i - l - c, l + 2.0 * c, l + 2.0 * c],
     ]
+    .into_iter()
+    .take(if s.reg_style == "type1" { 3 } else { 4 })
+    .collect()
 }
 
 /// true se o polígono (mm) invade alguma área proibida.
@@ -62,13 +79,24 @@ mod tests {
 
     #[test]
     fn a4_marks_positions() {
+        // padrão: 4 cantos em L
         let s = Sheet::default();
         let r = mark_rects(&s);
+        assert_eq!(r.len(), 8);
+        assert_eq!(r[0], [10.0, 10.0, 20.0, 0.5]);
+        assert_eq!(r[1], [10.0, 10.0, 0.5, 20.0]);
+        // L inferior direito termina a 10 mm das bordas direita e de baixo
+        assert!((r[6][0] + r[6][2] - 200.0).abs() < 1e-9 && (r[6][1] + r[6][3] - 287.0).abs() < 1e-9);
+        assert_eq!(keepout(&s).len(), 4);
+        // modelo antigo: quadrado + 2 L
+        let mut t = Sheet::default();
+        t.reg_style = "type1".into();
+        let r = mark_rects(&t);
+        assert_eq!(r.len(), 5);
         assert_eq!(r[0], [10.0, 10.0, 5.0, 5.0]);
-        // L superior direito termina a 10 mm da borda direita
         assert!((r[1][0] + r[1][2] - 200.0).abs() < 1e-9);
-        // L inferior esquerdo termina a 10 mm da borda de baixo
         assert!((r[4][1] + r[4][3] - 287.0).abs() < 1e-9);
+        assert_eq!(keepout(&t).len(), 3);
     }
 
     #[test]

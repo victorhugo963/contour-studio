@@ -122,13 +122,16 @@ export function regMarkRects(sh: Sheet): R4[] {
   const i = Math.max(0, sh.regInsetMm ?? 10);
   const l = Math.max(1, sh.regLengthMm ?? 20);
   const t = Math.min(5, Math.max(0.1, sh.regThicknessMm ?? 0.5));
-  return [
-    [i, i, REG_SQUARE_MM, REG_SQUARE_MM],
+  const type1 = sh.regStyle === "type1";
+  const tl: R4[] = type1 ? [[i, i, REG_SQUARE_MM, REG_SQUARE_MM]] : [[i, i, l, t], [i, i, t, l]];
+  const rest: R4[] = [
     [w - i - l, i, l, t],
     [w - i - t, i, t, l],
     [i, h - i - l, t, l],
     [i, h - i - t, l, t],
   ];
+  if (!type1) rest.push([w - i - l, h - i - t, l, t], [w - i - t, h - i - l, t, l]);
+  return [...tl, ...rest];
 }
 
 export function regKeepout(sh: Sheet): R4[] {
@@ -137,11 +140,15 @@ export function regKeepout(sh: Sheet): R4[] {
   const i = Math.max(0, sh.regInsetMm ?? 10);
   const l = Math.max(1, sh.regLengthMm ?? 20);
   const c = REG_CLEARANCE_MM;
-  return [
-    [i - c, i - c, REG_SQUARE_MM + 2 * c, REG_SQUARE_MM + 2 * c],
+  const type1 = sh.regStyle === "type1";
+  const tlSize = type1 ? REG_SQUARE_MM : l;
+  const r: R4[] = [
+    [i - c, i - c, tlSize + 2 * c, tlSize + 2 * c],
     [w - i - l - c, i - c, l + 2 * c, l + 2 * c],
     [i - c, h - i - l - c, l + 2 * c, l + 2 * c],
   ];
+  if (!type1) r.push([w - i - l - c, h - i - l - c, l + 2 * c, l + 2 * c]);
+  return r;
 }
 
 export function hitsKeepout(sh: Sheet, poly: Pt[]): boolean {

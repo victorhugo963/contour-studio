@@ -152,12 +152,29 @@ pub struct RegMarkSearch {
     pub width: f64,
     /// distância vertical entre as marcas
     pub length: f64,
+    /// true = folha com 4 cantos em L
+    pub quad: bool,
 }
 
 pub fn regmark_cmds(dev: &DeviceModel, r: &RegMarkSearch) -> Vec<String> {
+    regmark_cmds_mode(r, dev.quad_regmarks)
+}
+
+/// Modos de busca a tentar, em ordem. A folha tem marcas nos 4 cantos, então dá para tentar
+/// a busca de 3 marcas (TB123) e, se falhar, a de 4 marcas (TB124) nos modelos novos.
+pub fn regmark_modes(dev: &DeviceModel, r: &RegMarkSearch) -> Vec<bool> {
+    if r.quad && (dev.quad_regmarks || dev.cameo4_line) {
+        vec![true, false]
+    } else {
+        vec![dev.quad_regmarks && r.quad]
+    }
+}
+
+/// `quad` = busca de 4 marcas (TB124) em vez de 3 (TB123).
+pub fn regmark_cmds_mode(r: &RegMarkSearch, quad: bool) -> Vec<String> {
     let top = su((r.origin_y - 10.0).max(0.0));
     let left = su((r.origin_x - 10.0).max(0.0));
-    let search = if dev.quad_regmarks { "TB124" } else { "TB123" };
+    let search = if quad { "TB124" } else { "TB123" };
     vec![
         "TB50,0".into(),
         "TB99".into(),
@@ -337,7 +354,7 @@ mod tests {
 
     #[test]
     fn regmark_search_for_a4() {
-        let r = RegMarkSearch { origin_x: 10.0, origin_y: 10.0, width: 190.0, length: 277.0 };
+        let r = RegMarkSearch { origin_x: 10.0, origin_y: 10.0, width: 190.0, length: 277.0, quad: false };
         let c = regmark_cmds(cameo5(), &r);
         assert_eq!(c.last().unwrap(), "TB123,5540,3800,0,0");
         assert_eq!(&c[..6], &["TB50,0", "TB99", "TB52,2", "TB51,400", "TB53,10", "TB55,1"]);

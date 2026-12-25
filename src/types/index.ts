@@ -62,6 +62,8 @@ export interface Sheet {
   regLengthMm: number;
   regInsetMm: number;
   regThicknessMm: number;
+  /** "quad" = 4 cantos em L (Cameo 5); "type1" = quadrado + 2 L */
+  regStyle?: "quad" | "type1";
 }
 
 export interface Project {

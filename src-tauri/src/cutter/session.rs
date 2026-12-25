@@ -135,15 +135,27 @@ impl<T: Transport> Session<T> {
 
         let mut offset = job.correction;
         if let Some(r) = &job.regmarks {
-            progress(p("marcas", "Procurando as marcas de registro… (pode levar até 40 segundos)", -1.0));
-            self.flush();
-            self.send(&regmark_cmds(self.dev, r))?;
-            let resp = self.read_until_etx(40000, cancel)?;
+            let modes = regmark_modes(self.dev, r);
+            let mut resp = Vec::new();
+            for (k, quad) in modes.iter().enumerate() {
+                let msg = if k == 0 {
+                    "Procurando as marcas de registro… (pode levar até 40 segundos)"
+                } else {
+                    "Não achou do primeiro jeito. Procurando as 4 marcas de novo…"
+                };
+                progress(p("marcas", msg, -1.0));
+                self.flush();
+                self.send(&regmark_cmds_mode(r, *quad))?;
+                resp = self.read_until_etx(40000, cancel)?;
+                if resp == REGMARK_OK || cancel.load(Ordering::SeqCst) {
+                    break;
+                }
+            }
             if resp != REGMARK_OK {
                 // devolve a cabeça para o início antes de avisar
                 let _ = self.send(&trailer_cmds(self.dev));
                 return Err(format!(
-                    "A Cameo não encontrou as marcas de registro{}. Confira se a folha está na base com o quadrado preto no canto superior esquerdo, se as marcas saíram inteiras na impressão e se não há luz forte sobre a máquina.",
+                    "A Cameo não encontrou as marcas de registro{}. Confira se a folha está reta na base, na posição certa (não de ponta-cabeça), se as marcas dos cantos saíram inteiras e bem pretas na impressão e se não há luz forte sobre a máquina.",
                     if resp.is_empty() { "".to_string() } else { format!(" (resposta: {:?})", String::from_utf8_lossy(&resp).trim()) }
                 ));
             }
@@ -208,11 +220,13 @@ pub mod mock {
         pending: VecDeque<u8>,
         pub status: &'static [u8],
         pub regmark_reply: &'static [u8],
+        /// só responde OK à busca de 4 marcas (TB124)
+        pub quad_only: bool,
     }
 
     impl MockCutter {
         pub fn new() -> Self {
-            MockCutter { written: Vec::new(), pending: VecDeque::new(), status: b"0\x03", regmark_reply: REGMARK_OK }
+            MockCutter { written: Vec::new(), pending: VecDeque::new(), status: b"0\x03", regmark_reply: REGMARK_OK, quad_only: false }
         }
         pub fn commands(&self) -> Vec<String> {
             self.written
@@ -233,6 +247,10 @@ pub mod mock {
                 _ => {
                     self.written.extend_from_slice(data);
                     if data.windows(5).any(|w| w == b"TB123") {
+                        let r: &[u8] = if self.quad_only { b"    1\x03" } else { self.regmark_reply };
+                        self.pending.extend(r.iter());
+                    }
+                    if data.windows(5).any(|w| w == b"TB124") {
                         self.pending.extend(self.regmark_reply.iter());
                     }
                 }
@@ -276,7 +294,7 @@ mod tests {
         let job = Job {
             paths: vec![vec![[20.0, 30.0], [40.0, 30.0], [40.0, 50.0], [20.0, 50.0]]],
             settings: CutSettings::default(),
-            regmarks: Some(RegMarkSearch { origin_x: 10.0, origin_y: 10.0, width: 190.0, length: 277.0 }),
+            regmarks: Some(RegMarkSearch { origin_x: 10.0, origin_y: 10.0, width: 190.0, length: 277.0, quad: false }),
             correction: [0.0, 0.0],
             sheet_w: 210.0,
             sheet_h: 297.0,
@@ -299,11 +317,35 @@ mod tests {
         m.regmark_reply = b"    1\x03";
         let mut s = Session::new(m, cameo5());
         let mut job = test_job(CutSettings::default());
-        job.regmarks = Some(RegMarkSearch { origin_x: 10.0, origin_y: 10.0, width: 190.0, length: 277.0 });
+        job.regmarks = Some(RegMarkSearch { origin_x: 10.0, origin_y: 10.0, width: 190.0, length: 277.0, quad: false });
         let err = s.run(&job, &mut |_| {}, &AtomicBool::new(false)).unwrap_err();
         assert!(err.contains("não encontrou as marcas"));
         // não cortou nada
         assert!(!s.t.commands().iter().any(|c| c.starts_with('D')));
+    }
+
+    #[test]
+    fn falls_back_to_four_mark_search() {
+        let mut m = MockCutter::new();
+        m.regmark_reply = b"    1\x03";
+        m.quad_only = false;
+        let mut s = Session::new(m, cameo5());
+        let mut job = test_job(CutSettings::default());
+        // 4 cantos em L: tenta TB124 e, se falhar, TB123
+        job.regmarks = Some(RegMarkSearch { origin_x: 10.0, origin_y: 10.0, width: 190.0, length: 277.0, quad: true });
+        let _ = s.run(&job, &mut |_| {}, &AtomicBool::new(false));
+        let c = s.t.commands();
+        let i4 = c.iter().position(|x| x.starts_with("TB124,")).unwrap();
+        let i3 = c.iter().position(|x| x.starts_with("TB123,")).unwrap();
+        assert!(i4 < i3);
+        // e corta quando a busca de 4 marcas acha
+        let mut m = MockCutter::new();
+        m.quad_only = true;
+        let mut s = Session::new(m, cameo5());
+        s.run(&job, &mut |_| {}, &AtomicBool::new(false)).unwrap();
+        let c = s.t.commands();
+        assert!(!c.iter().any(|x| x.starts_with("TB123,")));
+        assert!(c.iter().any(|x| x.starts_with('D')), "cortou depois de achar as 4 marcas");
     }
 
     #[test]

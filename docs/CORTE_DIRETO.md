@@ -35,7 +35,7 @@ Faça cada passo e anote o que aconteceu. Se algo der errado, o texto da mensage
    sem cortar o papel de trás. Anote em *Meus materiais › Testes de corte* (resultado "bom").
 5. **Folha completa.** Prepare uma cartela, clique em "Imprimir a folha" (100%, sem margens), coloque a folha
    na base com o quadrado preto no canto superior esquerdo, carregue e clique em "Cortar agora na Cameo".
-   Esperado: a Cameo procura as 3 marcas e corta em volta dos adesivos.
+   Esperado: a Cameo procura as 4 marcas em L dos cantos e corta em volta dos adesivos.
    - Se não achar as marcas: confira se elas saíram inteiras e bem pretas. Se a máquina procurar no lugar errado,
      a "distância da borda" em *Mais opções da folha* precisa ser ajustada.
    - Se o corte sair deslocado sempre igual, use *Configurações › Ajuste de alinhamento*.

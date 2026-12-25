@@ -163,8 +163,18 @@ export default function SheetSettingsModal({ onClose }: { onClose: () => void })
                     onChange={(e) => setD({ ...d, regInsetMm: Math.max(0, num(e.target.value, d.regInsetMm ?? 10)) })} />
                 </Field>
               </div>
+              <Field label="Estilo das marcas">
+                <select
+                  className={inputClass}
+                  value={d.regStyle ?? "quad"}
+                  onChange={(e) => setD({ ...d, regStyle: e.target.value as "quad" | "type1" })}
+                >
+                  <option value="quad">4 cantos em L (Cameo 5)</option>
+                  <option value="type1">Quadrado + 2 cantos (modelo antigo)</option>
+                </select>
+              </Field>
               <p className="text-xs text-slate-500">
-                Use os mesmos números do painel “Marcas de registro” do Silhouette Studio (estilo Tipo 1). Faça uma folha de teste antes de produzir.
+                Para a Cameo 5, use “4 cantos em L”. Se for cortar pelo Silhouette Studio, use os mesmos números do painel “Marcas de registro” de lá. Faça uma folha de teste antes de produzir.
               </p>
             </>
           )}

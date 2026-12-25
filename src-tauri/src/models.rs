@@ -136,6 +136,8 @@ pub struct Sheet {
     pub reg_inset_mm: f64,
     /// espessura das linhas (mm)
     pub reg_thickness_mm: f64,
+    /// "quad" = 4 cantos em L (Cameo 5); "type1" = quadrado + 2 L (modelo antigo)
+    pub reg_style: String,
 }
 
 impl Default for Sheet {
@@ -152,6 +154,7 @@ impl Default for Sheet {
             reg_length_mm: 20.0,
             reg_inset_mm: 10.0,
             reg_thickness_mm: 0.5,
+            reg_style: "quad".into(),
         }
     }
 }

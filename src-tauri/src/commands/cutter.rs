@@ -124,7 +124,7 @@ pub fn job_from_project(project: &Project, settings: CutSettings, use_regmarks: 
         if !sh.reg_marks {
             return Err("Esta folha está sem marcas de registro. Ative “Imprimir pelo Contour Studio” em Mais opções da folha, imprima de novo e corte.".into());
         }
-        Some(RegMarkSearch { origin_x: sh.reg_inset_mm, origin_y: sh.reg_inset_mm, width: sh.width_mm - 2.0 * sh.reg_inset_mm, length: sh.height_mm - 2.0 * sh.reg_inset_mm })
+        Some(RegMarkSearch { origin_x: sh.reg_inset_mm, origin_y: sh.reg_inset_mm, width: sh.width_mm - 2.0 * sh.reg_inset_mm, length: sh.height_mm - 2.0 * sh.reg_inset_mm, quad: sh.reg_style != "type1" })
     } else {
         None
     };
