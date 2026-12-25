@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, Field, Modal, Segmented, inputClass } from "../ui";
 import { useProject } from "../../stores/projectStore";
 import { SHEET_FORMATS, type Sheet } from "../../types";
-import { autoLayout } from "./actions";
+import { fitSheet } from "./actions";
 
 const num = (v: string, fallback: number) => {
   const n = Number(v.replace(",", "."));
@@ -34,7 +34,7 @@ export default function SheetSettingsModal({ onClose }: { onClose: () => void })
     const sheet: Sheet = { ...d, orientation: d.widthMm > d.heightMm ? "paisagem" : "retrato" };
     useProject.getState().update((p) => ({ ...p, sheet }), { history: true });
     onClose();
-    if (organize && project.stickers.length) await autoLayout();
+    if (organize && project.stickers.length) await fitSheet();
   };
 
   return (

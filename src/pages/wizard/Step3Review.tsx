@@ -14,7 +14,7 @@ import BrushEditorModal from "../../components/editor/BrushEditorModal";
 import AddDrawingModal from "../../components/editor/AddDrawingModal";
 import SheetSettingsModal from "../../components/editor/SheetSettingsModal";
 import { useEditor } from "../../components/editor/editorStore";
-import { autoLayout } from "../../components/editor/actions";
+import { fitSheet } from "../../components/editor/actions";
 import { useEditorShortcuts } from "../../components/editor/useEditorShortcuts";
 
 export default function Step3Review() {
@@ -64,9 +64,9 @@ export default function Step3Review() {
                 size="sm"
                 variant="secondary"
                 icon={<LayoutGrid className="size-4" />}
-                loading={globalBusy === "layout"}
-                disabled={!!globalBusy && globalBusy !== "layout"}
-                onClick={() => void autoLayout()}
+                loading={globalBusy === "layout" || globalBusy === "fit" || globalBusy === "recompute" || globalBusy === "resize"}
+                disabled={!!globalBusy}
+                onClick={() => void fitSheet()}
               >
                 Organizar automaticamente
               </Button>

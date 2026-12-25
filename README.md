@@ -41,7 +41,8 @@ Você escolhe uma imagem com vários personagens e o Contour Studio:
 | 🖼️ **Importar** | PNG, JPG/JPEG e WEBP, arrastando ou escolhendo. A imagem original nunca é alterada. |
 | ✂️ **Contorno automático** | Offset geométrico real (transformada de distância euclidiana), suavização ajustável e formatos alternativos (retângulo, arredondado, círculo). Detecta adesivos que já têm borda branca. |
 | 🧩 **Edição** | Corrigir o contorno com pincel, separar desenhos grudados, juntar, duplicar, girar, redimensionar, desfazer/refazer. |
-| ☑️ **Vários de uma vez** | Selecionar todos (Ctrl+A) e deixar todos com o **mesmo tamanho**, girar, mudar a borda ou excluir em lote. |
+| ☑️ **Vários de uma vez** | Selecionar todos (Ctrl+A) e deixar todos com o **mesmo tamanho** num slider que vai até o maior tamanho que cabe. A folha se reorganiza sozinha e, se faltar espaço, todos diminuem por igual. |
+| 📏 **Régua** | Régua em centímetros na folha, com a medida do adesivo selecionado. |
 | 📐 **Montagem automática** | MaxRects com rotação só quando ajuda, respeitando margens, espaçamento e as áreas das marcas de registro. |
 | 🖨️ **Imprimir e cortar** | Imprime pelo próprio app em tamanho real com marcas de registro e **corta direto na Cameo pelo cabo USB**, sem precisar do Silhouette Studio (novo, ver [corte direto](docs/CORTE_DIRETO.md)). O Silhouette Studio continua como alternativa. |
 | 🧵 **Meus materiais** | Biblioteca de materiais com anotações dos seus testes de corte (lâmina, força, velocidade, passadas). |

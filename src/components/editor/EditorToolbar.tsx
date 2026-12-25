@@ -4,7 +4,7 @@ import { LayoutGrid, Plus, Redo2, Settings2, Undo2 } from "lucide-react";
 import { Button, IconButton, Segmented } from "../ui";
 import { useProject } from "../../stores/projectStore";
 import { useEditor, type ViewMode } from "./editorStore";
-import { autoLayout, setBorderPreset } from "./actions";
+import { fitSheet, setBorderPreset } from "./actions";
 
 type PresetKey = "fina" | "media" | "grossa";
 
@@ -60,9 +60,9 @@ export default function EditorToolbar() {
           size="sm"
           variant="soft"
           icon={<LayoutGrid className="size-4" />}
-          loading={globalBusy === "layout"}
-          disabled={!hasStickers || (!!globalBusy && globalBusy !== "layout")}
-          onClick={() => void autoLayout()}
+          loading={globalBusy === "layout" || globalBusy === "fit" || globalBusy === "recompute" || globalBusy === "resize"}
+          disabled={!hasStickers || !!globalBusy}
+          onClick={() => void fitSheet()}
         >
           Organizar automaticamente
         </Button>

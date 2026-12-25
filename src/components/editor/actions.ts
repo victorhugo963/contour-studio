@@ -116,13 +116,14 @@ export async function setBorderPreset(preset: keyof typeof BORDER_PRESETS) {
     project.stickers.forEach((s) => E().setBusy(s.id, false));
     E().setGlobalBusy(null);
   }
+  await fitSheet({ quiet: true });
 }
 
 // ------------------------------------------------------------ organização
 
-export async function autoLayout(opts: { quiet?: boolean } = {}) {
+export async function autoLayout(opts: { quiet?: boolean; silent?: boolean } = {}): Promise<number> {
   const project = P().project;
-  if (!project || E().globalBusy) return;
+  if (!project || E().globalBusy) return 0;
   E().setGlobalBusy("layout");
   try {
     const res = await api.autoLayout(project);
@@ -139,6 +140,7 @@ export async function autoLayout(opts: { quiet?: boolean } = {}) {
     );
     const n = res.notPlaced.length;
     const toast = useApp.getState().toast;
+    if (opts.silent) return n;
     if (n > 0)
       toast(
         n === 1
@@ -147,11 +149,83 @@ export async function autoLayout(opts: { quiet?: boolean } = {}) {
         "info",
       );
     else if (!opts.quiet) toast("Pronto! Os adesivos foram organizados na folha.", "success");
+    return n;
+  } catch (e) {
+    showError(e);
+    return 0;
+  } finally {
+    E().setGlobalBusy(null);
+  }
+}
+
+/**
+ * Organiza a folha e, se algum adesivo não couber, diminui todos por igual até caberem.
+ */
+export async function fitSheet(opts: { quiet?: boolean } = {}) {
+  const n = await autoLayout({ silent: true });
+  const toast = useApp.getState().toast;
+  if (n === 0) {
+    if (!opts.quiet) toast("Pronto! A folha foi organizada.", "success");
+    return;
+  }
+  const project = P().project;
+  if (!project) return;
+  E().setGlobalBusy("fit");
+  let f = 1;
+  try {
+    f = await api.shrinkFactor(project);
   } catch (e) {
     showError(e);
   } finally {
     E().setGlobalBusy(null);
   }
+  if (f >= 0.999) return;
+  const ids = project.stickers.filter((s) => s.approved).map((s) => s.id);
+  const sizes = new Map(project.stickers.map((s) => [s.id, stickerMaxSideMm(project, s)]));
+  const set = new Set(ids);
+  P().update((p) => ({
+    ...p,
+    stickers: p.stickers.map((s) => (set.has(s.id) ? { ...s, scale: scaleForSize(p, s, (sizes.get(s.id) ?? 0) * f) } : s)),
+  }));
+  await recomputeMany(ids);
+  const left = await autoLayout({ silent: true });
+  if (left > 0) toast(`${left} adesivo(s) ainda não couberam. Diminua o tamanho ou use uma folha maior.`, "info");
+  else toast(`Diminuí os adesivos para ${Math.round(f * 100)}% do tamanho para todos caberem na folha.`, "info");
+}
+
+/** Recalcula as linhas de corte de vários adesivos de uma vez (descarta resultados antigos). */
+export async function recomputeMany(ids: string[]) {
+  const project = P().project;
+  if (!project || !ids.length) return;
+  const set = new Set(ids);
+  const sent = new Map(project.stickers.map((s) => [s.id, cutKey(s)]));
+  E().setGlobalBusy("recompute");
+  ids.forEach((id) => E().setBusy(id, true));
+  try {
+    const res = await api.recomputeAll(project);
+    const byId = new Map(res.map((s) => [s.id, s]));
+    P().update((p) => ({
+      ...p,
+      stickers: p.stickers.map((cur) => {
+        const r = byId.get(cur.id);
+        return r && set.has(cur.id) && sent.get(cur.id) === cutKey(cur) ? { ...cur, contour: r.contour, warning: r.warning } : cur;
+      }),
+    }));
+  } catch (e) {
+    showError(e);
+  } finally {
+    ids.forEach((id) => E().setBusy(id, false));
+    E().setGlobalBusy(null);
+  }
+}
+
+/** Muda margem/formato/suavização de um adesivo, recalcula e reorganiza a folha. */
+export async function changeCutAndFit(id: string, patch: Partial<Sticker>) {
+  P().updateSticker(id, patch, { history: true });
+  if (patch.offsetMm !== undefined && P().project?.borderPreset !== "personalizada")
+    P().update((p) => ({ ...p, borderPreset: "personalizada" }));
+  await recomputeMany([id]);
+  await fitSheet({ quiet: true });
 }
 
 // ------------------------------------------------------------ adesivos
@@ -323,28 +397,43 @@ export function multiStickers(): Sticker[] {
   return project.stickers.filter((s) => set.has(s.id));
 }
 
-/** Deixa todos com o mesmo lado maior (em mm). Um único "desfazer" volta tudo. */
-export function setGroupSize(ids: string[], targetMm: number) {
+/**
+ * Muda o tamanho (lado maior, mm) de vários adesivos. `base` = adesivos como estavam
+ * antes de começar a arrastar o slider (evita acumular erro enquanto o contorno não é recalculado).
+ */
+export function setGroupScales(ids: string[], targetMm: number, opts: { base?: Map<string, Sticker>; history?: boolean } = {}) {
   const project = P().project;
   if (!project || !(targetMm > 0)) return;
   const set = new Set(ids);
   P().update(
     (p) => ({
       ...p,
-      stickers: p.stickers.map((s) => (set.has(s.id) ? { ...s, scale: scaleForSize(project, s, targetMm) } : s)),
+      stickers: p.stickers.map((s) => (set.has(s.id) ? { ...s, scale: scaleForSize(project, opts.base?.get(s.id) ?? s, targetMm) } : s)),
     }),
-    { history: true },
+    { history: opts.history },
   );
-  ids.forEach((id) => scheduleRecompute(id, 0));
+}
+
+/** Recalcula as linhas de corte de vários adesivos e organiza a folha sozinha. */
+export async function finishGroupResize(ids: string[]) {
+  await recomputeMany(ids);
+  await fitSheet({ quiet: true });
+}
+
+/** Deixa todos com o mesmo lado maior (em mm) e arruma a folha. Um único "desfazer" volta o tamanho. */
+export async function setGroupSize(ids: string[], targetMm: number) {
+  setGroupScales(ids, targetMm, { history: true });
+  await finishGroupResize(ids);
 }
 
 /** Aplica a mesma mudança de corte (margem, formato, suavização) a vários adesivos. */
-export function changeCutMany(ids: string[], patch: Partial<Sticker>) {
+export async function changeCutMany(ids: string[], patch: Partial<Sticker>) {
   const set = new Set(ids);
   P().update((p) => ({ ...p, stickers: p.stickers.map((s) => (set.has(s.id) ? { ...s, ...patch } : s)) }), { history: true });
   if (patch.offsetMm !== undefined && P().project?.borderPreset !== "personalizada")
     P().update((p) => ({ ...p, borderPreset: "personalizada" }));
-  ids.forEach((id) => scheduleRecompute(id, 0));
+  await recomputeMany(ids);
+  await fitSheet({ quiet: true });
 }
 
 export function rotateMany90(ids: string[]) {

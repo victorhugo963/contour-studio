@@ -37,6 +37,8 @@ pub fn run() {
             commands::set_setting,
             commands::open_folder,
             commands::open_file,
+            commands::max_uniform_size,
+            commands::shrink_factor,
             commands::cutter::cutter_list,
             commands::cutter::cutter_info,
             commands::cutter::cutter_cut,

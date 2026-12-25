@@ -3,7 +3,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { Loader2, Maximize, Minus, Plus } from "lucide-react";
 import { projectFileUrl } from "../../services/api";
-import { bounds, pathD, regKeepout, regMarkRects, stickerK, stickerSvgTransform, type LayoutIssues } from "../../services/geometry";
+import { bounds, fmtCm, pathD, regKeepout, regMarkRects, stickerContourMm, stickerK, stickerSvgTransform, type LayoutIssues } from "../../services/geometry";
+import Rulers, { type Extent } from "./Rulers";
 import { useProject } from "../../stores/projectStore";
 import type { Project, Pt, Sticker } from "../../types";
 import { useEditor, type ViewMode } from "./editorStore";
@@ -125,7 +126,7 @@ export default function SheetCanvas({ issues }: { issues: LayoutIssues }) {
     const w = el.clientWidth;
     const h = el.clientHeight;
     if (!w || !h) return;
-    const pad = 48;
+    const pad = 56;
     const z = Math.max(MIN_Z, Math.min((w - pad * 2) / sheetW, (h - pad * 2) / sheetH));
     setView({ z, tx: (w - sheetW * z) / 2, ty: (h - sheetH * z) / 2 });
   }, [sheetW, sheetH]);
@@ -324,6 +325,15 @@ export default function SheetCanvas({ issues }: { issues: LayoutIssues }) {
   };
 
   const selected = project.stickers.find((s) => s.id === selectedId) ?? null;
+  // caixa (mm) do que está selecionado, para a régua e a etiqueta de medida
+  const selExtent: Extent | null = (() => {
+    const ids = multiIds.length > 1 ? new Set(multiIds) : selected ? new Set([selected.id]) : null;
+    if (!ids) return null;
+    const pts = project.stickers.filter((s) => ids.has(s.id)).flatMap((s) => stickerContourMm(project, s));
+    if (!pts.length) return null;
+    const b = bounds(pts);
+    return { x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 };
+  })();
   const z = view.z;
   const cursor = panning ? "grabbing" : space ? "grab" : mergeSourceId ? "copy" : "default";
 
@@ -427,6 +437,16 @@ export default function SheetCanvas({ issues }: { issues: LayoutIssues }) {
           {selected && !mergeSourceId && <SelectionBox project={project} s={selected} z={z} onHandle={startHandle} />}
         </g>
       </svg>
+
+      <Rulers view={view} w={size.w} h={size.h} sheetW={sheetW} sheetH={sheetH} sel={selExtent} />
+      {selExtent && !panning && (
+        <div
+          className="pointer-events-none absolute -translate-x-1/2 rounded-lg bg-brand-700 px-2 py-0.5 text-xs font-semibold text-white shadow-soft tabular-nums"
+          style={{ left: view.tx + ((selExtent.x0 + selExtent.x1) / 2) * z, top: Math.max(28, view.ty + selExtent.y1 * z + 8) }}
+        >
+          {fmtCm(selExtent.x1 - selExtent.x0)} × {fmtCm(selExtent.y1 - selExtent.y0)}
+        </div>
+      )}
 
       {/* indicadores de carregamento por adesivo */}
       {project.stickers

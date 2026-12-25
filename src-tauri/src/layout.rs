@@ -325,3 +325,184 @@ mod tests {
         assert!(check_layout(&p).is_empty());
     }
 }
+
+/// Escala para que o lado maior da linha de corte fique com `target_mm`
+/// (a margem em mm fica constante; só a arte cresce). Igual a `scaleForSize` da interface.
+pub fn scale_for_size(project: &Project, s: &Sticker, target_mm: f64) -> f64 {
+    let (x0, y0, x1, y1) = bounds(&s.contour);
+    if !x0.is_finite() {
+        return s.scale;
+    }
+    let k = project.base_mm_per_px * s.scale;
+    let off = if s.use_existing_border { 0.0 } else { s.offset_mm };
+    let art_px = ((x1 - x0).max(y1 - y0) - 2.0 * off / k).max(1.0);
+    ((target_mm - 2.0 * off) / (art_px * project.base_mm_per_px)).max(0.02)
+}
+
+/// Simula o adesivo com outro tamanho sem recalcular o contorno: estica a linha em volta do
+/// centro da caixa para que a arte cresça e a margem continue com os mesmos mm.
+fn resized_preview(project: &Project, s: &Sticker, target_mm: f64) -> Sticker {
+    let mut n = s.clone();
+    let (x0, y0, x1, y1) = bounds(&s.contour);
+    if !x0.is_finite() {
+        return n;
+    }
+    let new_scale = scale_for_size(project, s, target_mm);
+    let k_old = project.base_mm_per_px * s.scale;
+    let k_new = project.base_mm_per_px * new_scale;
+    let off = if s.use_existing_border { 0.0 } else { s.offset_mm };
+    let side_px = (x1 - x0).max(y1 - y0).max(1e-9);
+    let art_px = (side_px - 2.0 * off / k_old).max(1.0);
+    let f = (art_px + 2.0 * off / k_new) / side_px;
+    let c = [(x0 + x1) / 2.0, (y0 + y1) / 2.0];
+    n.contour = s.contour.iter().map(|p| [c[0] + (p[0] - c[0]) * f, c[1] + (p[1] - c[1]) * f]).collect();
+    n.scale = new_scale;
+    n
+}
+
+/// Maior tamanho (lado maior, mm) que os adesivos `ids` podem ter, todos iguais,
+/// com a folha inteira ainda cabendo na organização automática.
+pub fn max_uniform_size(project: &Project, ids: &[String]) -> f64 {
+    let fits = |mm: f64| -> bool {
+        let mut p = project.clone();
+        for s in p.stickers.iter_mut() {
+            if ids.contains(&s.id) {
+                *s = resized_preview(project, s, mm);
+            }
+        }
+        auto_layout(&mut p).not_placed.is_empty()
+    };
+    let sh = &project.sheet;
+    let mut lo = 5.0f64;
+    let mut hi = (sh.width_mm.max(sh.height_mm) - 2.0 * sh.margin_mm).max(lo);
+    if !fits(lo) {
+        return lo;
+    }
+    if fits(hi) {
+        return hi;
+    }
+    for _ in 0..22 {
+        let mid = (lo + hi) / 2.0;
+        if fits(mid) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+        if hi - lo < 0.5 {
+            break;
+        }
+    }
+    // pequena folga: o contorno real, recalculado, pode variar um pouco
+    (lo * 0.98 * 10.0).floor() / 10.0
+}
+
+#[cfg(test)]
+mod size_tests {
+    use super::*;
+    use crate::geometry::circle;
+
+    #[test]
+    fn max_uniform_size_fits_after_resize() {
+        let mut p = Project::default();
+        p.base_mm_per_px = 0.1;
+        for i in 0..6 {
+            p.stickers.push(Sticker { id: format!("s{i}"), name: format!("A{i}"), contour: circle(500.0, 500.0, 200.0, 64), center: [500.0, 500.0], ..Default::default() });
+        }
+        let ids: Vec<String> = p.stickers.iter().map(|s| s.id.clone()).collect();
+        let mm = max_uniform_size(&p, &ids);
+        // 6 círculos em A4 com margem 20: cada um fica entre 60 e 90 mm
+        assert!(mm > 60.0 && mm < 90.0, "{mm}");
+        let mut q = p.clone();
+        for s in q.stickers.iter_mut() {
+            *s = resized_preview(&p, s, mm);
+        }
+        assert!(auto_layout(&mut q).not_placed.is_empty());
+        // um pouco maior que o máximo (sem a folga) não cabe
+        let mut r = p.clone();
+        for s in r.stickers.iter_mut() {
+            *s = resized_preview(&p, s, mm / 0.98 + 3.0);
+        }
+        assert!(!auto_layout(&mut r).not_placed.is_empty());
+    }
+
+    #[test]
+    fn preview_keeps_margin_in_mm() {
+        let mut p = Project::default();
+        p.base_mm_per_px = 0.1;
+        let s = Sticker { contour: circle(500.0, 500.0, 230.0, 64), center: [500.0, 500.0], offset_mm: 3.0, ..Default::default() };
+        let n = resized_preview(&p, &s, 100.0);
+        let (x0, _, x1, _) = bounds(&sticker_contour_mm(&p, &n));
+        assert!(((x1 - x0) - 100.0).abs() < 0.5, "{}", x1 - x0);
+        p.base_mm_per_px = 0.1;
+    }
+}
+
+/// Fator (0..1) para diminuir todos os adesivos aprovados por igual até todos caberem na folha.
+/// 1.0 = já cabem.
+pub fn shrink_factor(project: &Project) -> f64 {
+    let sizes: Vec<(String, f64)> = project
+        .stickers
+        .iter()
+        .filter(|s| s.approved && !s.contour.is_empty())
+        .map(|s| {
+            let (x0, y0, x1, y1) = bounds(&s.contour);
+            (s.id.clone(), (x1 - x0).max(y1 - y0) * project.base_mm_per_px * s.scale)
+        })
+        .collect();
+    let fits = |f: f64| -> bool {
+        let mut p = project.clone();
+        for s in p.stickers.iter_mut() {
+            if let Some((_, mm)) = sizes.iter().find(|(id, _)| *id == s.id) {
+                *s = resized_preview(project, s, (mm * f).max(3.0));
+            }
+        }
+        auto_layout(&mut p).not_placed.is_empty()
+    };
+    if fits(1.0) {
+        return 1.0;
+    }
+    let (mut lo, mut hi) = (0.05f64, 1.0f64);
+    if !fits(lo) {
+        return lo;
+    }
+    for _ in 0..20 {
+        let mid = (lo + hi) / 2.0;
+        if fits(mid) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+        if hi - lo < 0.005 {
+            break;
+        }
+    }
+    (lo * 0.98 * 1000.0).floor() / 1000.0
+}
+
+#[cfg(test)]
+mod shrink_tests {
+    use super::*;
+    use crate::geometry::circle;
+
+    #[test]
+    fn shrinks_until_everything_fits() {
+        let mut p = Project::default();
+        p.base_mm_per_px = 0.1;
+        for i in 0..12 {
+            // 12 círculos de ~80 mm não cabem em A4
+            p.stickers.push(Sticker { id: format!("s{i}"), name: format!("A{i}"), contour: circle(500.0, 500.0, 400.0, 64), center: [500.0, 500.0], ..Default::default() });
+        }
+        let f = shrink_factor(&p);
+        assert!(f < 1.0 && f > 0.3, "{f}");
+        let mut q = p.clone();
+        for s in q.stickers.iter_mut() {
+            let (x0, _, x1, _) = bounds(&s.contour);
+            let mm = (x1 - x0) * 0.1 * s.scale;
+            *s = resized_preview(&p, s, mm * f);
+        }
+        assert!(auto_layout(&mut q).not_placed.is_empty());
+        // poucos adesivos pequenos: não precisa diminuir
+        p.stickers.truncate(2);
+        assert_eq!(shrink_factor(&p), 1.0);
+    }
+}

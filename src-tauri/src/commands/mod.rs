@@ -435,3 +435,15 @@ pub fn save_material_test(state: State<'_, AppState>, test: MaterialTest) -> R<(
 pub fn delete_material_test(state: State<'_, AppState>, id: i64) -> R<()> {
     db_lock(&state.db)?.delete_test(id)
 }
+
+/// Maior tamanho igual (lado maior, mm) para os adesivos escolhidos, com todos cabendo na folha.
+#[tauri::command]
+pub async fn max_uniform_size(project: Project, ids: Vec<String>) -> R<f64> {
+    blocking(move || Ok(layout::max_uniform_size(&project, &ids))).await
+}
+
+/// Quanto diminuir todos os adesivos (por igual) para caberem na folha. 1.0 = já cabem.
+#[tauri::command]
+pub async fn shrink_factor(project: Project) -> R<f64> {
+    blocking(move || Ok(layout::shrink_factor(&project))).await
+}
