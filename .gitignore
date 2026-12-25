@@ -1,0 +1,19 @@
+# dependências e builds
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+output/
+
+# segredos — a chave de assinatura NUNCA vai para o repositório
+*.key
+.env
+.env.*
+
+# sistema / editores
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
