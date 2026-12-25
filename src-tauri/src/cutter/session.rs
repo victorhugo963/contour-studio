@@ -202,11 +202,26 @@ impl<T: Transport> Session<T> {
 pub const CANCELED: &str = "Corte cancelado.";
 
 /// Trabalho de teste: quadrado de 15 mm com um triângulo dentro, perto do canto da base.
+/// Colunas de testes por linha (20 mm cada): cabe num pedaço A4.
+pub const TEST_COLS: u32 = 8;
+
+/// Posição (mm, canto superior esquerdo) do teste número `slot`: um ao lado do outro,
+/// linha por linha, para não cortar em cima do teste anterior.
+pub fn test_slot_origin(slot: u32) -> (f64, f64) {
+    let slot = slot % (TEST_COLS * 13);
+    (10.0 + (slot % TEST_COLS) as f64 * 20.0, 10.0 + (slot / TEST_COLS) as f64 * 20.0)
+}
+
 pub fn test_job(settings: CutSettings) -> Job {
-    let (x, y, s) = (15.0, 15.0, 15.0);
+    test_job_at(settings, 0)
+}
+
+pub fn test_job_at(settings: CutSettings, slot: u32) -> Job {
+    let (x, y) = test_slot_origin(slot);
+    let s = 15.0;
     let square = vec![[x, y], [x + s, y], [x + s, y + s], [x, y + s]];
     let tri = vec![[x + 3.0, y + 3.0], [x + 9.0, y + 3.0], [x + 3.0, y + 9.0]];
-    Job { paths: vec![square, tri], settings, regmarks: None, correction: [0.0, 0.0], sheet_w: 60.0, sheet_h: 60.0 }
+    Job { paths: vec![square, tri], settings, regmarks: None, correction: [0.0, 0.0], sheet_w: x + s + 10.0, sheet_h: y + s + 10.0 }
 }
 
 #[cfg(test)]
@@ -346,6 +361,22 @@ mod tests {
         let c = s.t.commands();
         assert!(!c.iter().any(|x| x.starts_with("TB123,")));
         assert!(c.iter().any(|x| x.starts_with('D')), "cortou depois de achar as 4 marcas");
+    }
+
+    #[test]
+    fn test_cuts_go_side_by_side() {
+        assert_eq!(test_slot_origin(0), (10.0, 10.0));
+        assert_eq!(test_slot_origin(1), (30.0, 10.0));
+        assert_eq!(test_slot_origin(TEST_COLS), (10.0, 30.0));
+        // nunca se sobrepõem
+        for a in 0..30 {
+            for b in (a + 1)..30 {
+                let (pa, pb) = (test_slot_origin(a), test_slot_origin(b));
+                assert!((pa.0 - pb.0).abs() >= 20.0 || (pa.1 - pb.1).abs() >= 20.0);
+            }
+        }
+        let j = test_job_at(CutSettings::default(), 3);
+        assert_eq!(j.paths[0][0], [70.0, 10.0]);
     }
 
     #[test]

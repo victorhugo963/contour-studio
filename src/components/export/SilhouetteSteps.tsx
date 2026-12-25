@@ -51,8 +51,8 @@ export function SilhouetteSteps({ result, traditional = false }: { result: Expor
     </>,
   ];
   return (
-    <Card className="p-7">
-      <h3 className="text-xl font-semibold">{traditional ? "Jeito tradicional: imprimir pelo Silhouette Studio" : "Como cortar no Silhouette Studio"}</h3>
+    <Card className="p-5 sm:p-7">
+      <h3 className="text-title">{traditional ? "Jeito tradicional: imprimir pelo Silhouette Studio" : "Como cortar no Silhouette Studio"}</h3>
       <p className="mt-1 text-slate-500">Siga com calma, um passo de cada vez.</p>
       <ol className="mt-5 flex flex-col gap-4">
         {steps.map((s, i) => (

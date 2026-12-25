@@ -91,7 +91,7 @@ export default function GroupPanel() {
   const commonOffset = same(offsets);
 
   return (
-    <aside className="flex w-[22rem] shrink-0 flex-col border-l border-slate-200/70 bg-white">
+    <aside className="flex w-[19rem] shrink-0 xl:w-[22rem] flex-col border-l border-slate-200/70 bg-white">
       <div className="flex-1 overflow-auto">
         <div className="flex items-start justify-between gap-2 px-5 pt-5 pb-3">
           <div>

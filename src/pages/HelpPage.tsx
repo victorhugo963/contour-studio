@@ -173,7 +173,7 @@ function Faq({ q, a }: { q: string; a: ReactNode }) {
 
 function SectionTitle({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <h2 className="mb-4 flex items-center gap-2.5 text-xl font-semibold">
+    <h2 className="mb-4 flex items-center gap-2.5 text-title">
       <span className="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">{icon}</span>
       {children}
     </h2>
@@ -183,9 +183,9 @@ function SectionTitle({ icon, children }: { icon: ReactNode; children: ReactNode
 export default function HelpPage() {
   const go = useApp((s) => s.go);
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10 space-y-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10 space-y-10">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-[var(--font-display)]">Como usar</h1>
+        <h1 className="text-display">Como usar</h1>
         <p className="mt-1 text-slate-500">Da imagem aos adesivos cortados, em poucos passos.</p>
       </div>
 
@@ -209,7 +209,7 @@ export default function HelpPage() {
 
       <section>
         <SectionTitle icon={<Scissors className="size-5" />}>Imprimir e cortar no Silhouette Studio Basic</SectionTitle>
-        <Card className="p-7">
+        <Card className="p-5 sm:p-7">
           <ol className="space-y-5">
             {cutSteps.map((s, i) => (
               <li key={s.title} className="flex gap-4">

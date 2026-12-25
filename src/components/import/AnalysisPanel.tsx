@@ -29,7 +29,7 @@ function Searching() {
         <span className="absolute inset-2 rounded-full bg-brand-100" />
         <Search className="relative size-10 text-brand-600 animate-pulse" />
       </div>
-      <h3 className="mt-6 text-xl font-semibold">Procurando seus desenhos…</h3>
+      <h3 className="mt-6 text-title">Procurando seus desenhos…</h3>
       <p className="mt-1 text-slate-500">Estou separando cada desenho da imagem. Isso leva alguns segundos.</p>
     </div>
   );
@@ -71,10 +71,10 @@ export function AnalysisPanel({
           <Searching />
         ) : !analyzed ? (
           <div className="flex flex-col items-center py-8 text-center">
-            <div className="flex size-16 items-center justify-center rounded-3xl bg-brand-50 text-brand-600">
+            <div className="flex size-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
               <Wand2 className="size-8" />
             </div>
-            <h3 className="mt-4 text-lg font-semibold">Ainda não procurei os desenhos</h3>
+            <h3 className="mt-4 text-heading">Ainda não procurei os desenhos</h3>
             <p className="mt-1 text-slate-500">Clique abaixo para eu encontrar cada desenho da imagem.</p>
             <Button variant="primary" size="lg" className="mt-5" onClick={onAnalyze} icon={<Search className="size-5" />}>
               Procurar desenhos
@@ -86,7 +86,7 @@ export function AnalysisPanel({
               <div className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${n ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"}`}>
                 <Sparkles className="size-6" />
               </div>
-              <h3 className="text-xl font-semibold leading-tight">
+              <h3 className="text-title leading-tight">
                 {n === 0 ? "Não encontrei desenhos" : n === 1 ? "Encontrei 1 desenho!" : `Encontrei ${n} desenhos!`}
               </h3>
             </div>

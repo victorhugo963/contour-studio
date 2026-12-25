@@ -34,7 +34,7 @@ export const api = {
   cutterInfo: (path: string) => call<CutterInfo>("cutter_info", { path }),
   cutterCut: (path: string, project: Project, settings: CutSettings, useRegmarks: boolean) =>
     call<void>("cutter_cut", { path, project, settings, useRegmarks }),
-  cutterTestCut: (path: string, settings: CutSettings) => call<void>("cutter_test_cut", { path, settings }),
+  cutterTestCut: (path: string, settings: CutSettings, slot: number) => call<void>("cutter_test_cut", { path, settings, slot }),
   cutterCancel: () => call<void>("cutter_cancel"),
   releaseCache: () => call<void>("release_cache"),
 

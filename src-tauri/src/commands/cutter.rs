@@ -2,7 +2,7 @@
 
 use super::{blocking, db_lock, AppState, R};
 use crate::cutter::protocol::{tool_name, CutSettings, RegMarkSearch, Status};
-use crate::cutter::session::{test_job, Job, Progress, Session};
+use crate::cutter::session::{test_job_at, Job, Progress, Session};
 use crate::layout::sticker_contour_mm;
 use crate::models::Project;
 use serde::Serialize;
@@ -160,12 +160,12 @@ pub async fn cutter_cut(app: AppHandle, st: State<'_, CutterState>, state: State
 }
 
 #[tauri::command]
-pub async fn cutter_test_cut(app: AppHandle, st: State<'_, CutterState>, path: String, settings: CutSettings) -> R<()> {
+pub async fn cutter_test_cut(app: AppHandle, st: State<'_, CutterState>, path: String, settings: CutSettings, slot: Option<u32>) -> R<()> {
     let guard = take_busy(&st)?;
     let cancel = st.cancel.clone();
     blocking(move || {
         let _g = guard;
-        run_job(app, path, test_job(settings), cancel)
+        run_job(app, path, test_job_at(settings, slot.unwrap_or(0)), cancel)
     })
     .await
 }

@@ -92,7 +92,7 @@ export function ImageViewer({ src }: { src: string }) {
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft">
+    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft">
       <div
         ref={boxRef}
         className={`checker absolute inset-0 ${dragging ? "cursor-grabbing" : "cursor-grab"}`}

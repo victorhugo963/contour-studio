@@ -14,9 +14,9 @@ function SaveIndicator() {
     error: { icon: <CloudOff className="size-4" />, text: "Não foi possível salvar", cls: "text-rose-600" },
   }[state];
   return (
-    <span className={`flex items-center gap-1.5 text-sm font-medium ${map.cls}`}>
+    <span className={`flex shrink-0 items-center gap-1.5 text-sm font-medium ${map.cls}`} title={map.text}>
       {map.icon}
-      {map.text}
+      <span className="hidden lg:inline">{map.text}</span>
     </span>
   );
 }
@@ -27,7 +27,7 @@ export default function AppLayout({ children, center }: { children: ReactNode; c
   const close = useProject((s) => s.close);
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-slate-200/70 bg-white/80 px-5 backdrop-blur">
+      <header className="flex h-16 shrink-0 items-center gap-2 border-b border-slate-200/70 bg-white/90 px-3 backdrop-blur sm:gap-4 sm:px-5">
         <button
           className="flex items-center gap-2.5 cursor-pointer rounded-xl px-2 py-1 hover:bg-slate-100"
           onClick={async () => {
@@ -37,7 +37,7 @@ export default function AppLayout({ children, center }: { children: ReactNode; c
           title="Voltar para o início"
         >
           <img src="/icon.svg" alt="" className="size-8" />
-          <span className="font-semibold text-[17px] tracking-tight">Contour Studio</span>
+          <span className="hidden font-display text-[17px] font-bold tracking-tight md:inline">Contour Studio</span>
         </button>
         {page !== "home" && (
           <button
@@ -47,10 +47,10 @@ export default function AppLayout({ children, center }: { children: ReactNode; c
             }}
             className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
           >
-            <Home className="size-4" /> Início
+            <Home className="size-4" /> <span className="hidden lg:inline">Início</span>
           </button>
         )}
-        <div className="flex-1 flex justify-center">{center}</div>
+        <div className="flex min-w-0 flex-1 justify-center overflow-x-auto">{center}</div>
         <SaveIndicator />
       </header>
       <main className="flex-1 min-h-0 overflow-auto">{children}</main>

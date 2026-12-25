@@ -84,7 +84,7 @@ export default function UpdateHost() {
   if (dismissed || !update || phase === "idle" || phase === "checking") return null;
 
   return (
-    <div className="fixed bottom-5 left-5 z-50 w-[380px] rounded-3xl border border-brand-100 bg-white p-5 shadow-lift animate-fade-in">
+    <div className="fixed bottom-5 left-5 z-50 w-[380px] rounded-2xl border border-brand-100 bg-white p-5 shadow-lift animate-fade-in">
       <div className="flex items-start gap-3">
         <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
           <Sparkles className="size-6" />

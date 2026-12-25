@@ -24,10 +24,10 @@ export default function MaterialsPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col gap-6 px-8 py-8">
+    <div className="mx-auto flex max-w-[1400px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight font-[var(--font-display)]">Meus materiais</h1>
+          <h1 className="text-display">Meus materiais</h1>
           <p className="mt-1 text-slate-500">
             Os papéis que você usa para imprimir e cortar. Anote seus testes de corte para lembrar o que funcionou.
           </p>
@@ -73,10 +73,10 @@ export default function MaterialsPage() {
             </Card>
           ) : (
             <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-              <div className="flex size-14 items-center justify-center rounded-3xl bg-brand-50 text-brand-600">
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
                 <MousePointerClick className="size-7" />
               </div>
-              <h3 className="text-lg font-semibold">Escolha um material</h3>
+              <h3 className="text-heading">Escolha um material</h3>
               <p className="text-slate-500">
                 Clique em um cartão para ver os detalhes, os avisos e os seus testes de corte.
               </p>

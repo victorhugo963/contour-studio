@@ -71,7 +71,7 @@ export function MaterialDetails({
       <div className="flex items-start gap-4">
         <MaterialIcon category={m.category} size="lg" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold leading-snug">{m.name}</h2>
+          <h2 className="text-title leading-snug">{m.name}</h2>
           <p className="text-sm text-slate-500">{m.builtin ? "Da biblioteca do programa" : "Cadastrado por você"}</p>
           <div className="mt-2">
             <MaterialBadges m={m} />

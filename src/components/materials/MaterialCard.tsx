@@ -5,7 +5,7 @@ import { categoryStyle, formatGrammage } from "./materialUtils";
 export function MaterialIcon({ category, size = "md" }: { category: string; size?: "sm" | "md" | "lg" }) {
   const st = categoryStyle(category);
   const Icon = st.icon;
-  const box = size === "lg" ? "size-16 rounded-3xl" : size === "sm" ? "size-10 rounded-2xl" : "size-12 rounded-2xl";
+  const box = size === "lg" ? "size-16 rounded-2xl" : size === "sm" ? "size-10 rounded-2xl" : "size-12 rounded-2xl";
   const ic = size === "lg" ? "size-8" : size === "sm" ? "size-5" : "size-6";
   return (
     <div className={`flex shrink-0 items-center justify-center ${box} ${st.bg} ${st.fg}`}>
@@ -58,7 +58,7 @@ export function MaterialCard({
           onClick();
         }
       }}
-      className={`group relative flex flex-col gap-3 rounded-3xl border bg-gradient-to-br p-4 text-left transition-all cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-brand-200 ${st.ring} ${
+      className={`group relative flex flex-col gap-3 rounded-2xl border bg-gradient-to-br p-4 text-left transition-all cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-brand-200 ${st.ring} ${
         selected
           ? "border-brand-500 ring-4 ring-brand-100 shadow-lift"
           : "border-slate-100 shadow-soft hover:shadow-lift hover:-translate-y-0.5"

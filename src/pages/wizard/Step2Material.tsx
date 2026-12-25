@@ -84,7 +84,7 @@ function CutTypeCard({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex items-center gap-4 rounded-3xl border-2 bg-white p-5 text-left transition cursor-pointer ${
+      className={`flex items-center gap-4 rounded-2xl border-2 bg-white p-5 text-left transition cursor-pointer ${
         active ? "border-brand-500 ring-4 ring-brand-100 shadow-lift" : "border-slate-100 shadow-soft hover:border-slate-200 hover:shadow-lift"
       }`}
     >
@@ -98,7 +98,7 @@ function CutTypeCard({
           >
             {active && <span className="size-2.5 rounded-full bg-brand-600" />}
           </span>
-          <h3 className="text-lg font-semibold">{title}</h3>
+          <h3 className="text-heading">{title}</h3>
         </div>
         <p className="mt-1 text-[15px] leading-snug text-slate-600">{text}</p>
       </div>
@@ -148,10 +148,10 @@ export default function Step2Material() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-8 px-8 py-8">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight font-[var(--font-display)]">Em qual papel você vai imprimir?</h1>
+            <h1 className="text-display">Em qual papel você vai imprimir?</h1>
             <p className="mt-1 text-slate-500">
               Clique no papel que você vai usar. Assim o programa mostra os cuidados e as suas anotações de corte.
             </p>
@@ -205,10 +205,10 @@ export default function Step2Material() {
               </Card>
             ) : (
               <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-                <div className="flex size-14 items-center justify-center rounded-3xl bg-brand-50 text-brand-600">
+                <div className="flex size-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
                   {loading ? <Spinner /> : <MousePointerClick className="size-7" />}
                 </div>
-                <h3 className="text-lg font-semibold">Nenhum papel escolhido</h3>
+                <h3 className="text-heading">Nenhum papel escolhido</h3>
                 <p className="text-slate-500">
                   Clique em um cartão ao lado. Se o seu papel não estiver na lista, use "Cadastrar novo material".
                 </p>
@@ -219,7 +219,7 @@ export default function Step2Material() {
 
         <section className="flex flex-col gap-4">
           <div>
-            <h2 className="flex items-center gap-2 text-2xl font-semibold">
+            <h2 className="flex items-center gap-2 text-title">
               <Scissors className="size-6 text-brand-600" /> Como vai ser o corte?
             </h2>
             <p className="mt-1 text-slate-500">
@@ -246,7 +246,7 @@ export default function Step2Material() {
       </div>
 
       <footer className="sticky bottom-0 z-10 border-t border-slate-200/70 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-[1400px] items-center gap-4 px-8 py-4">
+        <div className="mx-auto flex w-full max-w-[1400px] items-center gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <Button size="lg" icon={<ArrowLeft className="size-5" />} onClick={() => goToStep(1)}>
             Voltar
           </Button>

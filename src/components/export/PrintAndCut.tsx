@@ -54,9 +54,9 @@ export function PrintAndCut({ result, sheet }: { result: ExportResult; sheet: Sh
   };
 
   return (
-    <Card className="p-7 flex flex-col gap-6">
+    <Card className="p-5 sm:p-7 flex flex-col gap-6">
       <div>
-        <h3 className="text-xl font-semibold">Imprimir e cortar</h3>
+        <h3 className="text-title">Imprimir e cortar</h3>
         <p className="mt-1 text-slate-500">Imprima a folha por aqui e depois corte na Cameo. Se você já tem a folha impressa, pode ir direto para o corte.</p>
       </div>
 

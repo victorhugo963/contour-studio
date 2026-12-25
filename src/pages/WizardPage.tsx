@@ -9,7 +9,7 @@ import Step4Export from "./wizard/Step4Export";
 
 function Stepper({ current, maxReached }: { current: number; maxReached: number }) {
   return (
-    <ol className="flex items-center gap-2">
+    <ol className="flex items-center gap-1 lg:gap-2">
       {STEPS.map((s, i) => {
         const done = s.n < current;
         const active = s.n === current;
@@ -19,7 +19,8 @@ function Stepper({ current, maxReached }: { current: number; maxReached: number 
             <button
               disabled={!reachable}
               onClick={() => goToStep(s.n)}
-              className={`flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-sm font-semibold transition cursor-pointer disabled:cursor-default ${
+              title={s.label}
+              className={`flex items-center gap-2 rounded-full p-1.5 xl:pr-3.5 text-sm font-semibold transition cursor-pointer disabled:cursor-default ${
                 active ? "bg-brand-600 text-white" : done ? "text-brand-700 hover:bg-brand-50" : "text-slate-400"
               }`}
             >
@@ -30,9 +31,9 @@ function Stepper({ current, maxReached }: { current: number; maxReached: number 
               >
                 {done ? <Check className="size-3.5" /> : s.n}
               </span>
-              {s.label}
+              <span className={active ? "pr-2 xl:pr-0" : "hidden xl:inline"}>{s.label}</span>
             </button>
-            {i < STEPS.length - 1 && <span className="h-px w-6 bg-slate-200" />}
+            {i < STEPS.length - 1 && <span className="h-px w-3 bg-slate-200 lg:w-6" />}
           </li>
         );
       })}

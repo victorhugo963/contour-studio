@@ -225,7 +225,7 @@ export function MaterialTestsPanel({ materialId, onChanged }: { materialId: numb
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="flex items-center gap-2 text-lg font-semibold">
+        <h3 className="flex items-center gap-2 text-heading">
           <FlaskConical className="size-5 text-brand-600" /> Meus testes de corte
         </h3>
         <Button

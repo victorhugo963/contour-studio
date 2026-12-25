@@ -137,9 +137,9 @@ function ExportSummary({ project, onDone }: { project: Project; onDone: (r: Expo
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-8 py-10 flex flex-col gap-6 animate-fade-in">
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10 flex flex-col gap-6 animate-fade-in">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-[var(--font-display)]">Preparar arquivos</h1>
+        <h1 className="text-display">Preparar arquivos</h1>
         <p className="mt-1 text-slate-500">Confira se está tudo certo. Depois é só clicar no botão roxo.</p>
       </div>
 

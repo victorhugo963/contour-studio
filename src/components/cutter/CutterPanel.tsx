@@ -1,12 +1,24 @@
 // Corte direto na Cameo: encontra a máquina, ajusta lâmina/força/velocidade e corta.
 
-import { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, ChevronDown, Loader2, RefreshCw, Scissors, SquareDashed, Usb, X } from "lucide-react";
-import { Button, Slider } from "../ui";
+import { useEffect } from "react";
+import { AlertTriangle, CheckCircle2, Loader2, RefreshCw, RotateCcw, Scissors, SquareDashed, ThumbsUp, TrendingDown, TrendingUp, Usb, X } from "lucide-react";
+import { Button, Slider, inputClass } from "../ui";
 import { useApp } from "../../stores/appStore";
-import type { MaterialTest, Project } from "../../types";
-import { api } from "../../services/api";
-import { cancelCut, findCutter, setCutSettings, startCut, startTestCut, useCutter } from "./cutterStore";
+import type { Project } from "../../types";
+import {
+  answerTest,
+  cancelCut,
+  chooseMaterial,
+  ensureSetup,
+  findCutter,
+  resetTestSlot,
+  setCutSettings,
+  slotLabel,
+  startCut,
+  startTestCut,
+  useCutter,
+  type TestVerdict,
+} from "./cutterStore";
 
 function Row({ label, hint, value, min, max, onChange }: { label: string; hint: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
   return (
@@ -28,23 +40,22 @@ const STATUS_TEXT: Record<string, string> = {
 };
 
 export function CutterPanel({ project, materialId }: { project?: Project; materialId?: number | null }) {
-  const { searching, devices, device, info, infoError, settings, running, progress, result } = useCutter();
-  const [more, setMore] = useState(false);
-  const [goodTest, setGoodTest] = useState<MaterialTest | null>(null);
+  const { searching, devices, device, info, infoError, settings, running, progress, result, materials, materialId: chosen, savedForMaterial, testSlot } = useCutter();
 
   useEffect(() => {
     if (!devices.length && !device) void findCutter();
   }, [devices.length, device]);
 
+  // papel do projeto: carrega os ajustes salvos para ele
   useEffect(() => {
     if (materialId == null) return;
-    api
-      .listMaterialTests(materialId)
-      .then((t) => setGoodTest(t.find((x) => x.result === "bom" && (x.force != null || x.speed != null)) ?? null))
-      .catch(() => {});
+    void ensureSetup().then(() => chooseMaterial(materialId));
   }, [materialId]);
 
   const confirm = useApp((s) => s.confirm);
+  const toast = useApp((s) => s.toast);
+  const answer = async (v: TestVerdict) => toast(await answerTest(v), v === "perfeito" ? "success" : "info");
+  const materialName = materials.find((m) => m.id === chosen)?.name;
   const ready = !!device?.path && device.supported && !running;
 
   const doCut = async () => {
@@ -52,7 +63,7 @@ export function CutterPanel({ project, materialId }: { project?: Project; materi
     const ok = await confirm({
       title: "Tudo pronto para cortar?",
       message:
-        "1. A folha impressa está na base de corte, com o quadradinho preto no canto superior esquerdo.\n2. A base foi carregada na Cameo (botão de carregar).\n3. O Silhouette Studio está fechado.",
+        "1. A folha impressa está reta na base de corte, encostada no canto de cima à esquerda.\n2. A base foi carregada na Cameo (botão de carregar).\n3. O Silhouette Studio está fechado.",
       confirmLabel: "Cortar agora",
     });
     if (ok) void startCut(project);
@@ -61,7 +72,7 @@ export function CutterPanel({ project, materialId }: { project?: Project; materi
     const ok = await confirm({
       title: "Fazer um teste de corte?",
       message:
-        "A Cameo vai cortar um quadradinho de 1,5 cm perto do canto superior esquerdo da base. Use um pedaço do mesmo material, não a folha impressa. Carregue a base antes.",
+        `A Cameo vai cortar um quadradinho de 1,5 cm na ${slotLabel(testSlot)} (cada teste sai ao lado do anterior). Use um pedaço do mesmo material, não a folha impressa, encostado no canto de cima à esquerda da base. Carregue a base antes.`,
       confirmLabel: "Fazer teste",
     });
     if (ok) void startTestCut();
@@ -89,6 +100,31 @@ export function CutterPanel({ project, materialId }: { project?: Project; materi
               Cancelar
             </Button>
             <p className="text-xs text-slate-500">Em emergência, aperte o botão de pausa/liga da própria Cameo.</p>
+          </>
+        ) : result?.ok && result.kind === "teste" ? (
+          <>
+            <div className="flex items-start gap-3 text-emerald-700">
+              <CheckCircle2 className="size-6 shrink-0" />
+              <div>
+                <p className="font-semibold">Teste concluído! Como ficou o corte?</p>
+                <p className="text-sm text-slate-500">
+                  Lâmina {settings.depth} · força {settings.force} · velocidade {settings.speed}
+                  {materialName ? ` · ${materialName}` : ""}
+                </p>
+              </div>
+            </div>
+            <Button variant="primary" icon={<ThumbsUp className="size-4" />} onClick={() => void answer("perfeito")}>
+              Ficou perfeito — salvar {materialName ? `para “${materialName}”` : "estes ajustes"}
+            </Button>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button icon={<TrendingUp className="size-4" />} onClick={() => void answer("fraco")}>
+                Não cortou até o fim
+              </Button>
+              <Button icon={<TrendingDown className="size-4" />} onClick={() => void answer("forte")}>
+                Cortou demais / marcou a base
+              </Button>
+            </div>
+            <p className="text-xs text-slate-500">Se não ficou perfeito, eu ajusto a força e o próximo teste sai ao lado deste.</p>
           </>
         ) : result ? (
           <>
@@ -149,39 +185,42 @@ export function CutterPanel({ project, materialId }: { project?: Project; materi
         </Button>
       </div>
 
-      {/* ajustes */}
-      <div className="rounded-2xl border border-slate-200">
-        <button className="flex w-full items-center justify-between px-4 py-3 text-sm font-semibold text-slate-700 cursor-pointer" onClick={() => setMore((v) => !v)}>
-          <span>
-            Ajustes do corte · lâmina {settings.depth} · força {settings.force} · velocidade {settings.speed}
-            {settings.passes > 1 ? ` · ${settings.passes} passadas` : ""}
+      {/* papel e ajustes */}
+      <div className="space-y-4 rounded-2xl border border-slate-200 px-4 py-4">
+        <label className="block">
+          <span className="text-sm font-semibold text-slate-700">Papel / material</span>
+          <select
+            className={`${inputClass} mt-1`}
+            value={chosen ?? ""}
+            onChange={(e) => void chooseMaterial(e.target.value === "" ? null : Number(e.target.value))}
+          >
+            <option value="">Escolha o papel…</option>
+            {materials.map((m) => (
+              <option key={m.id ?? m.name} value={m.id ?? ""}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+          <span className={`mt-1 block text-xs ${savedForMaterial ? "text-emerald-700" : "text-slate-500"}`}>
+            {chosen == null
+              ? "Escolha o papel para o programa lembrar os ajustes dele."
+              : savedForMaterial
+                ? "Usando os ajustes salvos para este papel. Qualquer mudança fica salva."
+                : "Ainda sem ajustes salvos para este papel: faça um teste de corte."}
           </span>
-          <ChevronDown className={`size-4 transition ${more ? "rotate-180" : ""}`} />
-        </button>
-        {more && (
-          <div className="space-y-4 border-t border-slate-100 px-4 py-4">
-            {goodTest && (
-              <Button
-                size="sm"
-                variant="soft"
-                className="w-full"
-                onClick={() =>
-                  setCutSettings({
-                    force: Math.round(goodTest.force ?? settings.force),
-                    speed: Math.round(goodTest.speed ?? settings.speed),
-                    passes: goodTest.passes ?? settings.passes,
-                    depth: Number.parseInt(goodTest.blade, 10) || settings.depth,
-                  })
-                }
-              >
-                Usar os ajustes do meu último teste bom deste material
-              </Button>
-            )}
-            <Row label="Lâmina (profundidade)" hint="AutoBlade: 1 = papel fino, 10 = material grosso." value={settings.depth} min={1} max={10} onChange={(v) => setCutSettings({ depth: v })} />
-            <Row label="Força" hint="Quanto a lâmina aperta. Comece baixo e aumente." value={settings.force} min={1} max={33} onChange={(v) => setCutSettings({ force: v })} />
-            <Row label="Velocidade" hint="Mais devagar corta melhor detalhes pequenos." value={settings.speed} min={1} max={30} onChange={(v) => setCutSettings({ speed: v })} />
-            <Row label="Passadas" hint="Quantas vezes a lâmina passa em cada linha." value={settings.passes} min={1} max={5} onChange={(v) => setCutSettings({ passes: v })} />
-          </div>
+        </label>
+        <Row label="Lâmina (profundidade)" hint="AutoBlade: 1 = papel fino, 10 = material grosso." value={settings.depth} min={1} max={10} onChange={(v) => setCutSettings({ depth: v })} />
+        <Row label="Força" hint="Quanto a lâmina aperta. Comece baixo e aumente." value={settings.force} min={1} max={33} onChange={(v) => setCutSettings({ force: v })} />
+        <Row label="Velocidade" hint="Mais devagar corta melhor detalhes pequenos." value={settings.speed} min={1} max={30} onChange={(v) => setCutSettings({ speed: v })} />
+        <Row label="Passadas" hint="Quantas vezes a lâmina passa em cada linha." value={settings.passes} min={1} max={5} onChange={(v) => setCutSettings({ passes: v })} />
+      </div>
+
+      <div className="flex items-center justify-between gap-2 text-sm text-slate-500">
+        <span>Próximo teste: {slotLabel(testSlot)}</span>
+        {testSlot > 0 && (
+          <Button size="sm" variant="ghost" icon={<RotateCcw className="size-4" />} onClick={resetTestSlot}>
+            Pedaço novo: voltar ao canto
+          </Button>
         )}
       </div>
 

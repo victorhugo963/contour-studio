@@ -16,7 +16,7 @@ function ShortcutCard({
     <Card onClick={onClick} className="group p-6 flex flex-col gap-4">
       <div className={`flex size-14 items-center justify-center rounded-2xl ${color}`}>{icon}</div>
       <div>
-        <h3 className="text-lg font-semibold">{title}</h3>
+        <h3 className="text-heading">{title}</h3>
         <p className="mt-0.5 text-slate-500 leading-snug">{text}</p>
       </div>
       <span className="mt-auto flex items-center gap-1 text-sm font-semibold text-brand-600 opacity-0 transition group-hover:opacity-100">
@@ -36,7 +36,7 @@ function ContinueCard({ project, onOpen, opening }: { project: ProjectSummary; o
             <Sparkles className="size-4" /> Continuar de onde parei
           </span>
           <div>
-            <h3 className="text-2xl font-semibold font-[var(--font-display)] leading-tight">{project.name}</h3>
+            <h3 className="text-title leading-tight">{project.name}</h3>
             <p className="mt-1 text-slate-500">
               {stepLabel(project.step)} · {stickerCountLabel(project.stickerCount)} · {formatDate(project.updatedAt)}
             </p>
@@ -111,18 +111,18 @@ export default function HomePage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10 flex flex-col gap-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10 flex flex-col gap-10">
       {/* Boas-vindas */}
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-600 via-brand-500 to-fuchsia-500 px-10 py-12 text-white shadow-lift">
         <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute right-24 -bottom-20 size-48 rounded-full bg-white/10" />
         <div className="relative">
-          <h1 className="text-4xl font-bold tracking-tight font-[var(--font-display)]">Meu Ateliê</h1>
+          <h1 className="text-display">Meu Ateliê</h1>
           <p className="mt-2 text-xl text-white/85">Vamos criar adesivos?</p>
           <button
             onClick={newProject}
             disabled={starting}
-            className="mt-8 inline-flex h-20 items-center gap-4 rounded-3xl bg-white px-10 text-xl font-semibold text-brand-700 shadow-lift transition hover:-translate-y-0.5 hover:shadow-2xl active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+            className="mt-8 inline-flex h-20 items-center gap-4 rounded-2xl bg-white px-10 text-xl font-semibold text-brand-700 shadow-lift transition hover:-translate-y-0.5 hover:shadow-2xl active:scale-[0.98] disabled:opacity-60 cursor-pointer"
           >
             {starting ? <Spinner className="size-7" /> : <ImagePlus className="size-7" />}
             Adicionar minha imagem
@@ -176,7 +176,7 @@ export default function HomePage() {
       {!loading && recent.length > 0 && (
         <section>
           <div className="mb-4 flex items-end justify-between">
-            <h2 className="text-xl font-semibold">Projetos recentes</h2>
+            <h2 className="text-title">Projetos recentes</h2>
             <Button variant="ghost" size="sm" onClick={() => go("projects")}>
               Ver todos <ArrowRight className="size-4" />
             </Button>

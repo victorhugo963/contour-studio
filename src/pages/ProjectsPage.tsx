@@ -98,10 +98,10 @@ export default function ProjectsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-8 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight font-[var(--font-display)]">Meus projetos</h1>
+          <h1 className="text-display">Meus projetos</h1>
           <p className="mt-1 text-slate-500">Tudo o que você criou fica guardado aqui automaticamente.</p>
         </div>
         <Button variant="primary" size="lg" loading={starting} onClick={newProject} icon={<Plus className="size-5" />}>

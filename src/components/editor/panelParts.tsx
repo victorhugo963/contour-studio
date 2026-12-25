@@ -8,9 +8,9 @@ import type { CutShape } from "../../types";
 
 export function Section({ title, hint, right, children }: { title: string; hint?: string; right?: ReactNode; children: ReactNode }) {
   return (
-    <section className="border-b border-slate-100 px-5 py-4 last:border-b-0">
+    <section className="border-b border-slate-100 px-4 py-4 last:border-b-0 xl:px-5">
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h4 className="text-[13px] font-bold uppercase tracking-wide text-slate-500">{title}</h4>
+        <h4 className="text-heading text-slate-800">{title}</h4>
         {right}
       </div>
       {children}

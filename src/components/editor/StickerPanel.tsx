@@ -25,7 +25,7 @@ import {
   stickerMaxSideMm,
 } from "./actions";
 
-export const PANEL_W = "w-[22rem]";
+export const PANEL_W = "w-[19rem] xl:w-[22rem]";
 
 export default function StickerPanel() {
   const project = useProject((s) => s.project)!;
@@ -37,7 +37,7 @@ export default function StickerPanel() {
   if (!s) {
     return (
       <aside className={`flex ${PANEL_W} shrink-0 flex-col items-center justify-center gap-3 border-l border-slate-200/70 bg-white p-8 text-center`}>
-        <div className="flex size-14 items-center justify-center rounded-3xl bg-brand-50 text-brand-600">
+        <div className="flex size-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
           <MousePointerClick className="size-7" />
         </div>
         <p className="font-semibold text-slate-800">Clique em um adesivo</p>

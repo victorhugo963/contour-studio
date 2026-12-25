@@ -39,13 +39,13 @@ export function ExportDone({
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-8 py-8 flex flex-col gap-6 animate-fade-in">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8 flex flex-col gap-6 animate-fade-in">
       <div className="flex items-center gap-4">
         <div className="flex size-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
           <CheckCircle2 className="size-8" />
         </div>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight font-[var(--font-display)]">Seus arquivos estão prontos!</h1>
+          <h1 className="text-display">Seus arquivos estão prontos!</h1>
           <p className="text-slate-500">Agora é só levar para o Silhouette Studio.</p>
         </div>
       </div>
@@ -81,7 +81,7 @@ export function ExportDone({
         </Card>
 
         <Card className="p-6 flex flex-col gap-4">
-          <h3 className="text-xl font-semibold">Arquivos criados</h3>
+          <h3 className="text-title">Arquivos criados</h3>
           <ul className="flex flex-col gap-2">
             {result.files.map((f) => {
               const name = baseName(f);

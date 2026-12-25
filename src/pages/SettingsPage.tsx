@@ -18,11 +18,11 @@ const DEFAULTS = { defaultBorder: "media", defaultSizeMm: "60", defaultFormat: "
 
 function Section({ icon, title, text, children }: { icon: ReactNode; title: string; text?: string; children: ReactNode }) {
   return (
-    <Card className="p-7">
+    <Card className="p-5 sm:p-7">
       <div className="mb-5 flex items-start gap-3">
         <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">{icon}</div>
         <div>
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="text-heading">{title}</h2>
           {text && <p className="text-slate-500 text-[15px]">{text}</p>}
         </div>
       </div>
@@ -161,9 +161,9 @@ export default function SettingsPage() {
   const usingDefaultFolder = !settings.exportDir;
 
   return (
-    <div className="mx-auto max-w-3xl px-8 py-10 space-y-6">
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-[var(--font-display)]">Configurações</h1>
+        <h1 className="text-display">Configurações</h1>
         <p className="mt-1 text-slate-500">Tudo é salvo na hora. Estes valores valem para os próximos projetos.</p>
       </div>
 

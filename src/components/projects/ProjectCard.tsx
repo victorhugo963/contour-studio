@@ -25,7 +25,7 @@ export function ProjectCard({
       </button>
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="min-w-0">
-          <h3 className="truncate text-lg font-semibold" title={project.name}>{project.name}</h3>
+          <h3 className="truncate text-heading" title={project.name}>{project.name}</h3>
           <p className="text-sm text-slate-500">
             {formatDate(project.updatedAt)} · {stickerCountLabel(project.stickerCount)}
           </p>

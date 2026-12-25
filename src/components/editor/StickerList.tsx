@@ -115,7 +115,7 @@ export default function StickerList({ problems }: { problems: Set<string> }) {
   const multi = new Set(multiIds);
   const allSelected = project.stickers.length > 1 && project.stickers.every((s) => multi.has(s.id));
   return (
-    <aside className="flex w-72 shrink-0 flex-col border-r border-slate-200/70 bg-white">
+    <aside className="flex w-56 shrink-0 flex-col border-r border-slate-200/70 bg-white xl:w-72">
       <div className="px-4 pt-4 pb-2">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-semibold text-slate-800">Adesivos</h3>

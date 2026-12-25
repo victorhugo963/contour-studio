@@ -89,12 +89,12 @@ export function DropZone({ busy, onFile }: { busy: boolean; onFile: (path: strin
       : "border-rose-400 bg-rose-50";
 
   return (
-    <div className="mx-auto flex h-full max-w-4xl flex-col justify-center px-8 py-10">
+    <div className="mx-auto flex h-full max-w-4xl flex-col justify-center px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
       <div className={`flex flex-col items-center justify-center rounded-[2rem] border-[3px] border-dashed px-10 py-20 text-center shadow-soft transition-all duration-200 ${tone}`}>
         {busy ? (
           <>
             <Spinner className="size-14" />
-            <h2 className="mt-6 text-2xl font-semibold">Abrindo sua imagem…</h2>
+            <h2 className="mt-6 text-title">Abrindo sua imagem…</h2>
             <p className="mt-2 text-slate-500">Só um instante.</p>
           </>
         ) : (
@@ -102,7 +102,7 @@ export function DropZone({ busy, onFile }: { busy: boolean; onFile: (path: strin
             <div className={`flex size-24 items-center justify-center rounded-[1.75rem] transition ${over && valid ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-600"}`}>
               {over ? <Upload className="size-11" /> : <ImagePlus className="size-11" />}
             </div>
-            <h2 className="mt-6 text-3xl font-bold tracking-tight font-[var(--font-display)]">
+            <h2 className="mt-6 text-display">
               {over ? (valid ? "Pode soltar!" : "Esse arquivo não serve") : "Arraste sua imagem aqui"}
             </h2>
             <p className="mt-2 max-w-md text-lg text-slate-500">

@@ -1,39 +1,160 @@
+/*
+ * Contour Studio — design system
+ * Cores, tipografia, raios e sombras em um só lugar. Os componentes usam estes tokens
+ * pelas classes do Tailwind (bg-brand-600, text-slate-500, text-title...).
+ * Documentação: docs/DESIGN_SYSTEM.md
+ */
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @theme {
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-200: #ddd6fe;
-  --color-brand-300: #c4b5fd;
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #7c3aed;
-  --color-brand-700: #6d28d9;
-  --color-cut: #e6007e;
-  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.06);
-  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 12px 32px rgb(15 23 42 / 0.10);
+  /* ---------- tipografia */
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", "Segoe UI", system-ui, sans-serif;
+
+  /* ---------- cor principal (violeta) */
+  --color-brand-50: #f3f1ff;
+  --color-brand-100: #e9e5ff;
+  --color-brand-200: #d5cdff;
+  --color-brand-300: #b7a8ff;
+  --color-brand-400: #9277ff;
+  --color-brand-500: #7350fb;
+  --color-brand-600: #5f35f0;
+  --color-brand-700: #4f27d4;
+  --color-brand-800: #4122ab;
+  --color-brand-900: #371f88;
+
+  /* ---------- neutros (cinza levemente frio) — substituem o slate do Tailwind */
+  --color-slate-50: #f7f7fa;
+  --color-slate-100: #efeff4;
+  --color-slate-200: #e2e2ea;
+  --color-slate-300: #cbcbd7;
+  --color-slate-400: #9898aa;
+  --color-slate-500: #69697c;
+  --color-slate-600: #505063;
+  --color-slate-700: #3b3b4d;
+  --color-slate-800: #262638;
+  --color-slate-900: #161627;
+
+  /* ---------- semânticas */
+  --color-canvas: #f5f5f9; /* fundo do app */
+  --color-surface: #ffffff; /* cartões e painéis */
+  --color-line: #e2e2ea; /* bordas */
+  --color-ink: #161627; /* texto principal */
+  --color-muted: #69697c; /* texto secundário */
+  --color-cut: #e6007e; /* linha de corte (magenta) */
+
+  /* raios: padrão do Tailwind — botões e campos rounded-xl (12px), cartões rounded-2xl (16px) */
+
+  /* ---------- sombras */
+  --shadow-soft: 0 1px 2px rgb(22 22 39 / 0.04), 0 2px 8px rgb(22 22 39 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(22 22 39 / 0.05), 0 12px 32px rgb(22 22 39 / 0.1);
+  --shadow-brand: 0 6px 16px -6px rgb(95 53 240 / 0.55);
 }
 
-html, body, #root { height: 100%; }
-body {
-  margin: 0;
-  background: #f7f7fb;
-  color: #1e1b2e;
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  user-select: none;
+/* ---------- escala de texto (use estas classes nos títulos e textos) */
+@utility text-display {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem);
+  line-height: 1.1;
+  font-weight: 750;
+  letter-spacing: -0.02em;
 }
-input, textarea, select { user-select: text; }
+@utility text-title {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@utility text-heading {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+@utility text-body {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+@utility text-caption {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  input,
+  textarea,
+  select {
+    user-select: text;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand-300);
+    outline-offset: 2px;
+  }
+  input[type="range"]:focus-visible {
+    outline-offset: 4px;
+  }
+}
+
 .checker {
   background-color: #fff;
-  background-image: linear-gradient(45deg, #eef0f4 25%, transparent 25%), linear-gradient(-45deg, #eef0f4 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #eef0f4 75%), linear-gradient(-45deg, transparent 75%, #eef0f4 75%);
+  background-image: linear-gradient(45deg, #eeeef3 25%, transparent 25%), linear-gradient(-45deg, #eeeef3 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #eeeef3 75%), linear-gradient(-45deg, transparent 75%, #eeeef3 75%);
   background-size: 20px 20px;
   background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
 }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #d4d4de; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
-@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.animate-fade-in { animation: fade-in 0.25s ease-out both; }
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #d2d2dd;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-in {
+  animation: fade-in 0.25s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
