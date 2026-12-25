@@ -447,3 +447,51 @@ pub async fn max_uniform_size(project: Project, ids: Vec<String>) -> R<f64> {
 pub async fn shrink_factor(project: Project) -> R<f64> {
     blocking(move || Ok(layout::shrink_factor(&project))).await
 }
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PrintOutcome {
+    /// false = o usuário cancelou a janela de impressão
+    pub printed: bool,
+    pub warnings: Vec<String>,
+}
+
+/// Abre a janela de impressão do Windows (com as Preferências da impressora) e imprime a
+/// folha em tamanho real exato.
+#[tauri::command]
+pub async fn print_sheet(app: tauri::AppHandle, path: String, width_mm: f64, height_mm: f64, inset_mm: f64) -> R<PrintOutcome> {
+    let p = PathBuf::from(&path);
+    if !p.is_file() || p.extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase()) != Some("png".into()) {
+        return Err("Não encontrei a folha para imprimir. Prepare os arquivos de novo.".into());
+    }
+    #[cfg(windows)]
+    {
+        use tauri::Manager;
+        let owner = app
+            .get_webview_window("main")
+            .and_then(|w| w.hwnd().ok())
+            .map(|h| h.0 as isize)
+            .ok_or("Janela principal não encontrada.")?;
+        // a janela de impressão precisa rodar na thread da interface
+        let (tx, rx) = std::sync::mpsc::channel();
+        app.run_on_main_thread(move || {
+            let _ = tx.send(crate::printing::choose_printer(owner));
+        })
+        .map_err(|e| format!("Não consegui abrir a janela de impressão: {e}"))?;
+        blocking(move || {
+            let choice = match rx.recv().map_err(|_| "A janela de impressão fechou sem resposta.".to_string())?? {
+                Some(c) => c,
+                None => return Ok(PrintOutcome { printed: false, warnings: vec![] }),
+            };
+            let img = image::open(&p).map_err(|e| format!("Não consegui ler a folha: {e}"))?.to_rgb8();
+            let rep = crate::printing::print_image(&choice, &img, width_mm, height_mm, inset_mm)?;
+            Ok(PrintOutcome { printed: true, warnings: rep.warnings })
+        })
+        .await
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (app, width_mm, height_mm, inset_mm);
+        Err("Impressão disponível só no Windows.".into())
+    }
+}

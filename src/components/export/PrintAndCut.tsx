@@ -1,11 +1,11 @@
-// "Imprimir a folha" pelo programa e, em seguida, "Cortar no Silhouette Studio".
+// "Imprimir a folha" pela janela de impressão do Windows (com as Preferências da impressora)
+// e "Cortar" — sempre liberado, porque a folha pode já ter sido impressa antes.
 
 import { useState } from "react";
 import { CheckCircle2, ExternalLink, Printer, Scissors } from "lucide-react";
 import { Button, Card, Notice } from "../ui";
-import { api, absoluteFileUrl } from "../../services/api";
-import { printSheet } from "../../services/print";
-import { showError } from "../../stores/appStore";
+import { api } from "../../services/api";
+import { showError, useApp } from "../../stores/appStore";
 import type { ExportResult, Sheet } from "../../types";
 import { mm } from "./format";
 import { CutterPanel } from "../cutter/CutterPanel";
@@ -19,6 +19,7 @@ export function PrintAndCut({ result, sheet }: { result: ExportResult; sheet: Sh
   const project = useProject((s) => s.project);
   const [printing, setPrinting] = useState(false);
   const [printed, setPrinted] = useState(false);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [opening, setOpening] = useState(false);
   const dxf = result.files.find((f) => f.toLowerCase().endsWith(".dxf"));
   const [cx, cy, cw, ch] = result.cutBounds;
@@ -27,8 +28,12 @@ export function PrintAndCut({ result, sheet }: { result: ExportResult; sheet: Sh
     if (!result.printFile) return;
     setPrinting(true);
     try {
-      await printSheet(absoluteFileUrl(result.printFile, Date.now()), result.sheetWidthMm, result.sheetHeightMm);
-      setPrinted(true);
+      const r = await api.printSheet(result.printFile, result.sheetWidthMm, result.sheetHeightMm, sheet.regInsetMm);
+      if (r.printed) {
+        setPrinted(true);
+        setWarnings(r.warnings);
+        useApp.getState().toast("Folha enviada para a impressora.", "success");
+      }
     } catch (e) {
       showError(e);
     } finally {
@@ -52,7 +57,7 @@ export function PrintAndCut({ result, sheet }: { result: ExportResult; sheet: Sh
     <Card className="p-7 flex flex-col gap-6">
       <div>
         <h3 className="text-xl font-semibold">Imprimir e cortar</h3>
-        <p className="mt-1 text-slate-500">Primeiro imprima a folha por aqui. Depois a Cameo corta direto pelo programa.</p>
+        <p className="mt-1 text-slate-500">Imprima a folha por aqui e depois corte na Cameo. Se você já tem a folha impressa, pode ir direto para o corte.</p>
       </div>
 
       {/* 1. imprimir */}
@@ -64,23 +69,29 @@ export function PrintAndCut({ result, sheet }: { result: ExportResult; sheet: Sh
           <p className="text-lg font-semibold">Imprimir a folha</p>
         </div>
         <p className="text-[15px] text-slate-600">
-          Na janela de impressão, deixe a escala em <Num>100%</Num> (tamanho real) e as margens em <b>Nenhuma</b>. Não use “Ajustar à página”.
-          As marcas pretas nos cantos são as marcas de registro que a Cameo lê.
+          Vai abrir a janela de impressão do Windows. Escolha a impressora e, se quiser, clique em <b>Preferências</b> para escolher a{" "}
+          <b>qualidade</b> e o <b>tipo de papel</b>. O tamanho já sai certo (<Num>100%</Num>, tamanho real). As marcas pretas nos cantos são as
+          marcas de registro que a Cameo lê.
         </p>
+        {warnings.map((w) => (
+          <Notice key={w} kind="warning">
+            {w}
+          </Notice>
+        ))}
         <Button variant="primary" size="lg" loading={printing} onClick={doPrint} icon={<Printer className="size-5" />}>
           {printed ? "Imprimir de novo" : "Imprimir a folha"}
         </Button>
       </div>
 
       {/* 2. cortar */}
-      <div className={`flex flex-col gap-3 rounded-2xl border p-5 transition ${printed ? "border-brand-200 bg-brand-50/40" : "border-slate-200 opacity-60"}`}>
+      <div className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50/40 p-5">
         <div className="flex items-center gap-3">
           <span className="flex size-9 items-center justify-center rounded-full bg-brand-600 text-base font-bold text-white">2</span>
           <p className="text-lg font-semibold">Cortar</p>
         </div>
-        {!printed && <p className="text-[15px] text-slate-500">Esta parte libera depois que você imprimir a folha.</p>}
-        {printed && project && <CutterPanel project={project} materialId={project.materialId} />}
-        {printed && (
+        <p className="text-[15px] text-slate-600">Coloque a folha impressa na base de corte, com a marca quadrada no canto de cima à esquerda, e carregue na Cameo.</p>
+        {project && <CutterPanel project={project} materialId={project.materialId} />}
+        {(
           <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
             <summary className="cursor-pointer font-semibold text-slate-700">Prefere cortar pelo Silhouette Studio?</summary>
             <div className="mt-3 flex flex-col gap-3">

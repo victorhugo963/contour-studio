@@ -9,6 +9,8 @@ pub mod image_processing;
 pub mod layout;
 pub mod models;
 pub mod pipeline;
+#[cfg(windows)]
+pub mod printing;
 pub mod regmarks;
 
 use commands::AppState;
@@ -38,6 +40,7 @@ pub fn run() {
             commands::open_folder,
             commands::open_file,
             commands::max_uniform_size,
+            commands::print_sheet,
             commands::shrink_factor,
             commands::cutter::cutter_list,
             commands::cutter::cutter_info,

@@ -26,6 +26,8 @@ export const api = {
   setSetting: (key: string, value: string) => call<void>("set_setting", { key, value }),
   openFolder: (path: string) => call<void>("open_folder", { path }),
   openFile: (path: string) => call<void>("open_file", { path }),
+  printSheet: (path: string, widthMm: number, heightMm: number, insetMm: number) =>
+    call<{ printed: boolean; warnings: string[] }>("print_sheet", { path, widthMm, heightMm, insetMm }),
   maxUniformSize: (project: Project, ids: string[]) => call<number>("max_uniform_size", { project, ids }),
   shrinkFactor: (project: Project) => call<number>("shrink_factor", { project }),
   cutterList: () => call<CutterDevice[]>("cutter_list"),
