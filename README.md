@@ -27,7 +27,7 @@ Você escolhe uma imagem com vários personagens e o Contour Studio:
 1. **Encontra cada desenho sozinho**, com fundo transparente, branco ou de cor lisa. Os brancos internos (olhos, brilhos) continuam fazendo parte do desenho.
 2. **Cria a linha de corte** em volta de cada um, com borda branca fina, média ou grossa (1,5 / 3 / 5 mm), calculada em milímetros de verdade.
 3. **Monta a folha** (A4, A3, Carta ou personalizada) sem sobreposição e sem invadir as marcas de registro.
-4. **Imprime a folha** já com as marcas de registro e gera as **linhas de corte em DXF** para o Silhouette Studio Basic (a versão gratuita) mandar a Cameo cortar.
+4. **Imprime a folha** com as marcas de registro nos 4 cantos e **corta direto na Cameo pelo cabo USB**. Também gera as linhas de corte em DXF, para quem preferir cortar pelo Silhouette Studio Basic (a versão gratuita).
 
 <div align="center">
 <img src="docs/images/exemplo-folha.png" width="360" alt="Exemplo de folha gerada com marcas de registro" />
@@ -45,8 +45,10 @@ Você escolhe uma imagem com vários personagens e o Contour Studio:
 | 📏 **Régua** | Régua em centímetros na folha, com a medida do adesivo selecionado. |
 | 📐 **Montagem automática** | MaxRects com rotação só quando ajuda, respeitando margens, espaçamento e as áreas das marcas de registro. |
 | 🖨️ **Imprimir e cortar** | Imprime pelo próprio app em tamanho real com marcas de registro e **corta direto na Cameo pelo cabo USB**, sem precisar do Silhouette Studio (novo, ver [corte direto](docs/CORTE_DIRETO.md)). O Silhouette Studio continua como alternativa. |
-| 🧵 **Meus materiais** | Biblioteca de materiais com anotações dos seus testes de corte (lâmina, força, velocidade, passadas). |
+| 🧪 **Teste de corte** | Pequenos testes que saem **um ao lado do outro** no mesmo pedaço de papel. O app pergunta "Como ficou?" e ajusta a força até ficar perfeito. |
+| 🧵 **Meus materiais** | Os ajustes de corte ficam **salvos para cada papel** e voltam sozinhos quando ele é escolhido de novo. |
 | 💾 **Projetos** | Salvamento automático, cópia de segurança e retomada de onde parou. |
+| 🎨 **Visual padronizado** | Cores, letras e botões seguindo um design system, com telas que se adaptam a janelas a partir de 900 × 600. |
 | 🔄 **Atualização automática** | O app avisa quando há versão nova e se atualiza sozinho, sem desinstalar e sem perder nada. |
 
 ## Instalação
@@ -62,7 +64,7 @@ Você escolhe uma imagem com vários personagens e o Contour Studio:
 1. **Adicionar minha imagem**: escolha o arquivo com os desenhos.
 2. **Material**: escolha onde vai imprimir (papel adesivo, vinil…).
 3. **Conferir adesivos**: a linha rosa é onde a máquina corta. Ajuste o que quiser.
-4. **Preparar meus arquivos** → **Imprimir a folha** → **Cortar no Silhouette Studio**.
+4. **Imprimir e cortar**: imprima a folha, coloque-a reta na base de corte e clique em **Cortar**. O botão Cortar fica sempre liberado, então dá para cortar folhas que já foram impressas antes.
 
 Passo a passo completo em [`docs/MANUAL_DO_USUARIO.md`](docs/MANUAL_DO_USUARIO.md).
 
@@ -88,7 +90,7 @@ Passo a passo completo em [`docs/MANUAL_DO_USUARIO.md`](docs/MANUAL_DO_USUARIO.m
 - **Dados locais:** SQLite (rusqlite, compilado junto)
 - **Instalador:** NSIS via Tauri bundler, com atualização assinada (tauri-plugin-updater + GitHub Releases)
 
-O processamento de imagem é **Rust puro**, sem OpenCV: o instalador fica com ~4,5 MB, sem DLLs externas, e há controle total da precisão em milímetros. Detalhes em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+O processamento de imagem é **Rust puro**, sem OpenCV: o instalador fica com ~5 MB, sem DLLs externas, e há controle total da precisão em milímetros. Detalhes em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Cores, tipografia e botões estão em [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
 
 ### Requisitos
 
@@ -104,7 +106,7 @@ npm run tauri dev           # app em modo de desenvolvimento
 npm test                    # testes do frontend (Vitest)
 npm run test:rust           # testes do backend (unitários + ponta a ponta)
 npm run dist                # instalador em output/
-npm run publicar -- 1.2.0 "o que mudou"   # publica uma atualização
+npm run publicar -- 1.3.0 "o que mudou"   # publica uma atualização
 ```
 
 A publicação de atualizações e o cuidado com a chave de assinatura estão em [`docs/ATUALIZACOES.md`](docs/ATUALIZACOES.md).
@@ -114,8 +116,8 @@ A publicação de atualizações e o cuidado com a chave de assinatura estão em
 ```
 src/                      frontend React
   pages/                  telas (Início, Assistente, Projetos, Materiais, Ajuda, Configurações)
-  components/             ui, editor, export, import, materials, projects
-  services/               chamadas ao backend, geometria compartilhada, impressão
+  components/             ui, editor, export, import, materials, projects, cutter
+  services/               chamadas ao backend, geometria compartilhada
   stores/                 estado (Zustand)
 src-tauri/src/
   commands/               comandos expostos ao frontend
@@ -124,17 +126,20 @@ src-tauri/src/
   geometry/               marching squares, simplificação, validação, formas
   layout.rs               montagem automática e verificação
   regmarks.rs             marcas de registro e áreas reservadas
+  printing.rs             impressão pela janela do Windows
+  cutter/                 corte direto na Cameo pelo USB
   exporters/              PNG 300 DPI, DXF R12, PDF, JSON
   database/               SQLite + materiais padrão
 src-tauri/tests/          testes de integração ponta a ponta
 tests/                    testes do frontend
-docs/                     manual, arquitetura, atualizações, checklist no Silhouette Studio
+docs/                     manual, arquitetura, design system, corte direto, atualizações
 ```
 
 ## Limitações conhecidas
 
 - A compatibilidade com o Silhouette Studio foi feita seguindo os formatos que ele aceita, mas **precisa ser confirmada na sua máquina** com o teste de calibração (Configurações) e o checklist em [`docs/TESTES_SILHOUETTE.md`](docs/TESTES_SILHOUETTE.md).
-- As marcas de registro impressas pelo app reproduzem as marcas "Tipo 1" com medidas configuráveis, que precisam ser iguais às do Silhouette Studio. Faça uma folha de teste antes de produzir.
+- As marcas de registro padrão são 4 cantos em L, que a Cameo 5 lê no corte direto (testado e confirmado numa Cameo 5 real). Para modelos antigos, existe a opção "Quadrado + 2 cantos" nas configurações da folha. Faça uma folha de teste antes de produzir.
+- O corte direto pelo USB foi testado só na Cameo 5. Os outros modelos seguem o mesmo protocolo, mas ainda não foram testados.
 - O alinhamento entre impressão e corte depende da impressora, do papel e da leitura das marcas. Nenhum software garante alinhamento perfeito sem teste.
 - Fundos complexos (fotos, degradês) não são separados automaticamente. Nesses casos, marque cada desenho com "Adicionar desenho".
 - Apenas Windows.
